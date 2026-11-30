@@ -142,6 +142,11 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.imashnake.animite.api.anilist.sanitize.media.Media
+import com.imashnake.animite.api.anilist.sanitize.media.Media.Format
+import com.imashnake.animite.api.anilist.sanitize.media.Media.Season
+import com.imashnake.animite.api.anilist.sanitize.media.Media.Small.Type
+import com.imashnake.animite.api.anilist.sanitize.profile.User
+import com.imashnake.animite.api.anilist.type.ScoreFormat
 import com.imashnake.animite.banner.BannerLayout
 import com.imashnake.animite.core.resource.Resource
 import com.imashnake.animite.core.ui.Constants
@@ -160,6 +165,7 @@ import com.imashnake.animite.core.ui.ext.crossfadeModel
 import com.imashnake.animite.core.ui.ext.horizontalOnly
 import com.imashnake.animite.core.ui.layout.NestedScrollableContent
 import com.imashnake.animite.core.ui.layout.TranslucentStatusBarLayout
+import com.imashnake.animite.media.entry.UpdateEntryDialog
 import com.imashnake.animite.media.ext.icon
 import com.imashnake.animite.media.ext.res
 import com.imashnake.animite.media.ext.title
@@ -249,6 +255,8 @@ fun MediaPage(
             isBottomBarVisible = true
         }
     }
+
+    var isUpdateEntryDialogVisible by rememberSaveable { mutableStateOf(false) }
 
     MaterialTheme(
         colorScheme = animateColorScheme(
@@ -632,6 +640,7 @@ fun MediaPage(
                                 context = context
                             )
                         },
+                        onAdd = { isUpdateEntryDialogVisible = true },
                         modifier = Modifier.navigationBarsPadding()
                     )
                 }
@@ -842,6 +851,46 @@ fun MediaPage(
                     }
                 }
             }
+
+            if (isUpdateEntryDialogVisible) {
+                UpdateEntryDialog(
+                    // TODO: Pass data here.
+                    item = Media.Tracking(
+                        id = 1,
+                        type = Type.ANIME,
+                        coverImage = "",
+                        bannerImage = "",
+                        color = "#000000",
+                        title = "title",
+                        season = Season.WINTER,
+                        seasonYear = 1990,
+                        isFavourite = true,
+                        format = Format.TV,
+                        status = User.TrackingStatus.CUSTOM_OR_UNKNOWN,
+                        score = Media.Score(
+                            value = 0f,
+                            normalizedValue = 0f,
+                            format = ScoreFormat.POINT_5
+                        ),
+                        segments = 100,
+                        progress = 20,
+                        startedAt = Media.FuzzyDate(
+                            formatted = "what",
+                            epochMillis = 0L,
+                            yearMonthDay = Triple(5, 5, 5)
+                        ),
+                        completedAt = Media.FuzzyDate(
+                            formatted = "what",
+                            epochMillis = 0L,
+                            yearMonthDay = Triple(5, 5, 5)
+                        ),
+                    ),
+                    updateEntry = {},
+                    favouriteEntry = {},
+                    onDismissRequest = { isUpdateEntryDialogVisible = false },
+                    useExpressiveProgressIndicator = true,
+                )
+            }
         }
     }
 
@@ -855,6 +904,7 @@ fun MediaPage(
 private fun BottomToolbar(
     onBack: () -> Unit,
     onShare: () -> Unit,
+    onAdd: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     HorizontalFloatingToolbar(
@@ -897,7 +947,7 @@ private fun BottomToolbar(
         content = {
             FilledIconButton(
                 modifier = Modifier.width(64.dp),
-                onClick = {},
+                onClick = onAdd,
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Add,
@@ -1210,7 +1260,7 @@ private fun MediaRankings(
     onCheckedChange: (Int) -> Unit,
     rankings: ImmutableList<Pair<Media.Ranking.TimeSpan, ImmutableList<Media.Ranking>>>,
     year: String?,
-    season: Media.Season?,
+    season: Season?,
     modifier: Modifier = Modifier,
 ) {
     Column(
