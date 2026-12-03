@@ -854,36 +854,7 @@ fun MediaPage(
             if (isUpdateEntryDialogVisible) {
                 media.data?.let { media ->
                     UpdateEntryDialog(
-                        item = media.tracking ?: Media.Tracking(
-                            id = media.id,
-                            type = Type.ANIME,
-                            coverImage = media.coverImage,
-                            bannerImage = media.bannerImage,
-                            color = media.color,
-                            title = media.title,
-                            season = media.season,
-                            seasonYear = null,
-                            isFavourite = true,
-                            format = null,
-                            status = User.TrackingStatus.CUSTOM_OR_UNKNOWN,
-                            score = Media.Score(
-                                value = 0f,
-                                normalizedValue = 0f,
-                                format = ScoreFormat.POINT_5
-                            ),
-                            segments = 100,
-                            progress = 0,
-                            startedAt = Media.FuzzyDate(
-                                formatted = null,
-                                epochMillis = 0L,
-                                yearMonthDay = Triple(5, 5, 5)
-                            ),
-                            completedAt = Media.FuzzyDate(
-                                formatted = null,
-                                epochMillis = 0L,
-                                yearMonthDay = Triple(5, 5, 5)
-                            ),
-                        ),
+                        item = media.tracking,
                         updateEntry = {},
                         favouriteEntry = {},
                         onDismissRequest = { isUpdateEntryDialogVisible = false },

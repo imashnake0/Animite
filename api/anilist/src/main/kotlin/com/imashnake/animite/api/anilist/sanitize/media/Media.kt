@@ -89,7 +89,7 @@ data class Media(
     /** @see MediaQuery.Media.siteUrl */
     val siteUrl: String?,
     /** @see MediaQuery.Media.mediaListEntry */
-    val tracking: Tracking?,
+    val tracking: Tracking,
 ) {
     companion object {
         private fun getType(type: MediaType?) = type?.name?.let { Type.valueOf(it) } ?: Type.UNKNOWN
@@ -704,7 +704,13 @@ data class Media(
             isFavourite = query.isFavourite,
             format = query.animeInfo.format?.sanitize(),
             status = query.mediaListEntry?.status.toTrackingStatus(getType(query.type)),
-            score = query.mediaListEntry?.score?.toFloat()?.let { Score(it, scoreFormat) },
+            score = query.mediaListEntry?.score?.toFloat()?.let {
+                Score(it, scoreFormat)
+            } ?: Score(
+                value = 0f,
+                normalizedValue = 0f,
+                format = scoreFormat
+            ),
             segments = query.animeInfo.episodes ?: query.animeInfo.nextAiringEpisode?.episode ?: query.animeInfo.chapters,
             progress = query.mediaListEntry?.progress,
             startedAt = query.mediaListEntry?.startedAt?.let {
