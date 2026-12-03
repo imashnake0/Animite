@@ -17,6 +17,7 @@ import com.imashnake.animite.api.anilist.sanitize.media.Media.Small.Type
 import com.imashnake.animite.api.anilist.sanitize.media.Media.Source.Companion.sanitize
 import com.imashnake.animite.api.anilist.sanitize.media.Media.Status.Companion.sanitize
 import com.imashnake.animite.api.anilist.sanitize.profile.User.TrackingStatus
+import com.imashnake.animite.api.anilist.sanitize.profile.User.TrackingStatus.Companion.toTrackingStatus
 import com.imashnake.animite.api.anilist.type.CharacterRole
 import com.imashnake.animite.api.anilist.type.MediaFormat
 import com.imashnake.animite.api.anilist.type.MediaRankType
@@ -84,6 +85,8 @@ data class Media(
     val recommendations: ImmutableList<Small>,
     /** @see MediaQuery.Media.siteUrl */
     val siteUrl: String?,
+    /** @see MediaQuery.Media.mediaListEntry */
+    val tracking: Tracking?,
 ) {
     companion object {
         fun getFormattedDate(
@@ -593,6 +596,7 @@ data class Media(
 
     internal constructor(
         query: MediaQuery.Media,
+        scoreFormat: ScoreFormat,
         language: Language
     ) : this(
         id = query.id,
@@ -658,7 +662,21 @@ data class Media(
         recommendations = query.recommendations?.nodes.orEmpty().mapNotNull { node ->
             node?.mediaRecommendation?.mediaSmall?.let { Small(it, language) }
         }.toImmutableList(),
-        siteUrl = query.siteUrl
+        siteUrl = query.siteUrl,
+        tracking = query.mediaListEntry?.let {
+            Tracking(
+                query = it.media?.mediaTracking ?: return@let null,
+                progress = it.progress,
+                score = it.score?.toFloat(),
+                scoreFormat = scoreFormat,
+                language = language,
+                status = it.status.toTrackingStatus(
+                    type = it.media.mediaTracking.type?.name?.let { type ->
+                        Type.valueOf(type)
+                    } ?: Type.UNKNOWN
+                )
+            )
+        }
     )
 
     @Immutable

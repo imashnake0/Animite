@@ -12,7 +12,9 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.imashnake.animite.api.anilist.AnilistMediaRepository
 import com.imashnake.animite.api.anilist.sanitize.media.Media
+import com.imashnake.animite.api.anilist.sanitize.settings.Prefs
 import com.imashnake.animite.api.anilist.type.MediaType
+import com.imashnake.animite.api.anilist.type.ScoreFormat
 import com.imashnake.animite.api.preferences.PreferencesRepository
 import com.imashnake.animite.core.resource.Resource
 import com.imashnake.animite.core.resource.Resource.Companion.asResource
@@ -24,6 +26,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
@@ -48,17 +51,32 @@ class MediaPageViewModel @Inject constructor(
         initialValue = 10
     )
 
-    val media = combine(
-        flow = refreshTrigger.onStart { emit(Unit) },
+    val prefs = combine(
+        flow = preferencesRepository.scoreFormat
+            .filterNotNull()
+            .map { ScoreFormat.safeValueOf(it) },
         flow2 = preferencesRepository.language.filterNotNull(),
         flow3 = preferencesRepository.listSize.filterNotNull(),
-        transform = ::Triple
-    ).flatMapLatest { (_, language, listSize) ->
+        transform = { scoreFormat, language, listSize ->
+            Prefs(
+                language = Media.Language.valueOf(language),
+                listSize = listSize,
+                scoreFormat = scoreFormat
+            )
+        }
+    )
+
+    val media = combine(
+        flow = refreshTrigger.onStart { emit(Unit) },
+        flow2 = prefs,
+        transform = ::Pair
+    ).flatMapLatest { (_, prefs) ->
         mediaRepository.fetchMedia(
             id = navArgs.id,
             mediaType = MediaType.safeValueOf(navArgs.mediaType),
-            perPage = listSize,
-            language = Media.Language.valueOf(language)
+            perPage = prefs.listSize,
+            language = prefs.language,
+            scoreFormat = prefs.scoreFormat
         )
     }.asResource().stateIn(
         scope = viewModelScope,

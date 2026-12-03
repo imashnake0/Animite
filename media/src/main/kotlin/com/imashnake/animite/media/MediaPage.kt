@@ -853,43 +853,44 @@ fun MediaPage(
             }
 
             if (isUpdateEntryDialogVisible) {
-                UpdateEntryDialog(
-                    // TODO: Pass data here.
-                    item = Media.Tracking(
-                        id = 1,
-                        type = Type.ANIME,
-                        coverImage = "",
-                        bannerImage = "",
-                        color = "#000000",
-                        title = "title",
-                        season = Season.WINTER,
-                        seasonYear = 1990,
-                        isFavourite = true,
-                        format = Format.TV,
-                        status = User.TrackingStatus.CUSTOM_OR_UNKNOWN,
-                        score = Media.Score(
-                            value = 0f,
-                            normalizedValue = 0f,
-                            format = ScoreFormat.POINT_5
+                media.data?.let { media ->
+                    UpdateEntryDialog(
+                        item = media.tracking ?: Media.Tracking(
+                            id = media.id,
+                            type = Type.ANIME,
+                            coverImage = media.coverImage,
+                            bannerImage = media.bannerImage,
+                            color = media.color,
+                            title = media.title,
+                            season = media.season,
+                            seasonYear = null,
+                            isFavourite = true,
+                            format = null,
+                            status = User.TrackingStatus.CUSTOM_OR_UNKNOWN,
+                            score = Media.Score(
+                                value = 0f,
+                                normalizedValue = 0f,
+                                format = ScoreFormat.POINT_5
+                            ),
+                            segments = 100,
+                            progress = 0,
+                            startedAt = Media.FuzzyDate(
+                                formatted = null,
+                                epochMillis = 0L,
+                                yearMonthDay = Triple(5, 5, 5)
+                            ),
+                            completedAt = Media.FuzzyDate(
+                                formatted = null,
+                                epochMillis = 0L,
+                                yearMonthDay = Triple(5, 5, 5)
+                            ),
                         ),
-                        segments = 100,
-                        progress = 20,
-                        startedAt = Media.FuzzyDate(
-                            formatted = "what",
-                            epochMillis = 0L,
-                            yearMonthDay = Triple(5, 5, 5)
-                        ),
-                        completedAt = Media.FuzzyDate(
-                            formatted = "what",
-                            epochMillis = 0L,
-                            yearMonthDay = Triple(5, 5, 5)
-                        ),
-                    ),
-                    updateEntry = {},
-                    favouriteEntry = {},
-                    onDismissRequest = { isUpdateEntryDialogVisible = false },
-                    useExpressiveProgressIndicator = true,
-                )
+                        updateEntry = {},
+                        favouriteEntry = {},
+                        onDismissRequest = { isUpdateEntryDialogVisible = false },
+                        useExpressiveProgressIndicator = true,
+                    )
+                }
             }
         }
     }

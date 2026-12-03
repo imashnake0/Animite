@@ -1,7 +1,8 @@
 query MediaQuery(
     $id: Int,
     $type: MediaType,
-    $perPage: Int
+    $perPage: Int,
+    $scoreFormat: ScoreFormat
 ) {
     media: Media(id: $id, type: $type) {
         id
@@ -93,6 +94,15 @@ query MediaQuery(
         }
 
         siteUrl
+
+        mediaListEntry {
+            status
+            progress
+            score(format: $scoreFormat)
+            media {
+                ...MediaTracking
+            }
+        }
     }
 }
 
