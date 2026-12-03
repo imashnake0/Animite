@@ -25,6 +25,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.graphics.res.animatedVectorResource
 import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -36,6 +38,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.aspectRatio
@@ -43,6 +46,7 @@ import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.layout.requiredSize
@@ -61,10 +65,18 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material3.AppBarRow
+import androidx.compose.material3.AppBarRowScope
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialShapes
@@ -117,6 +129,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.fastDistinctBy
@@ -129,6 +142,7 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.imashnake.animite.api.anilist.sanitize.media.Media
+import com.imashnake.animite.api.anilist.sanitize.media.Media.Season
 import com.imashnake.animite.banner.BannerLayout
 import com.imashnake.animite.core.resource.Resource
 import com.imashnake.animite.core.ui.Constants
@@ -147,6 +161,7 @@ import com.imashnake.animite.core.ui.ext.crossfadeModel
 import com.imashnake.animite.core.ui.ext.horizontalOnly
 import com.imashnake.animite.core.ui.layout.NestedScrollableContent
 import com.imashnake.animite.core.ui.layout.TranslucentStatusBarLayout
+import com.imashnake.animite.media.entry.UpdateEntryDialog
 import com.imashnake.animite.media.ext.icon
 import com.imashnake.animite.media.ext.res
 import com.imashnake.animite.media.ext.title
@@ -168,6 +183,7 @@ import me.saket.telephoto.zoomable.coil3.ZoomableAsyncImage
 import kotlin.math.absoluteValue
 import kotlin.time.Clock
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 private const val RECOMMENDATIONS = "Recommendations"
@@ -190,6 +206,7 @@ fun MediaPage(
     isAmoled: Boolean,
     zoomableMediaImage: String?,
     setZoomableMediaImage: (imageUrl: String?) -> Unit,
+    setSearchFabColor: (Color) -> Unit,
     sharedTransitionScope: SharedTransitionScope,
     animatedVisibilityScope: AnimatedVisibilityScope,
     contentWindowInsets: WindowInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout),
@@ -199,6 +216,7 @@ fun MediaPage(
     val horizontalInsets = insetPaddingValues.horizontalOnly
 
     val scrollState = rememberScrollState()
+    val isAtTop by remember { derivedStateOf { scrollState.value == 0 } }
 
     val context = LocalContext.current
 
@@ -224,6 +242,18 @@ fun MediaPage(
         deviceScreenCornerRadius.toDp()
     }
 
+    var isBottomBarVisible by remember { mutableStateOf(false) }
+    LaunchedEffect(zoomableMediaImage) {
+        if (zoomableMediaImage != null) {
+            isBottomBarVisible = false
+        } else {
+            delay(250.milliseconds)
+            isBottomBarVisible = true
+        }
+    }
+
+    var isUpdateEntryDialogVisible by rememberSaveable { mutableStateOf(false) }
+
     MaterialTheme(
         colorScheme = animateColorScheme(
             rememberColorSchemeFor(
@@ -233,6 +263,11 @@ fun MediaPage(
             ),
         )
     ) {
+        val primary = MaterialTheme.colorScheme.primary
+        LaunchedEffect(primary) {
+            setSearchFabColor(primary)
+        }
+
         TranslucentStatusBarLayout(
             scrollState = scrollState,
             modifier = Modifier.background(MaterialTheme.colorScheme.background)
@@ -451,7 +486,6 @@ fun MediaPage(
                         }
                     }
 
-                    val isAtTop by remember { derivedStateOf { scrollState.value == 0 } }
                     val offset by animateDpAsState(
                         targetValue = if (isAtTop)
                             0.dp
@@ -498,19 +532,6 @@ fun MediaPage(
                             )
                         )
                     }
-
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                        onClick = onBack,
-                        contentDescription = stringResource(R.string.back),
-                        modifier = Modifier
-                            .align(Alignment.TopStart)
-                            .padding(insetPaddingValues)
-                            .padding(
-                                start = LocalPaddings.current.medium,
-                                top = LocalPaddings.current.small
-                            )
-                    )
                 }
 
                 AnimatedVisibility(
@@ -596,6 +617,28 @@ fun MediaPage(
                             }
                         }
                     }
+                }
+
+
+                AnimatedVisibility(
+                    visible = !isTransitionActive && (scrollState.lastScrolledBackward || isAtTop) && isBottomBarVisible,
+                    enter = fadeIn() + slideInVertically { it },
+                    exit = fadeOut() + slideOutVertically { it },
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .renderInSharedTransitionScopeOverlay(zIndexInOverlay = 1f)
+                ) {
+                    BottomToolbar(
+                        onBack = onBack,
+                        onShare = {
+                            viewModel.shareText(
+                                linkUrl = media.data?.siteUrl,
+                                context = context
+                            )
+                        },
+                        onAdd = { isUpdateEntryDialogVisible = true },
+                        modifier = Modifier.navigationBarsPadding()
+                    )
                 }
             }
 
@@ -804,6 +847,18 @@ fun MediaPage(
                     }
                 }
             }
+
+            if (isUpdateEntryDialogVisible) {
+                media.data?.let { media ->
+                    UpdateEntryDialog(
+                        item = media.tracking,
+                        updateEntry = {},
+                        favouriteEntry = {},
+                        onDismissRequest = { isUpdateEntryDialogVisible = false },
+                        useExpressiveProgressIndicator = true,
+                    )
+                }
+            }
         }
     }
 
@@ -812,10 +867,90 @@ fun MediaPage(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun BottomToolbar(
+    onBack: () -> Unit,
+    onShare: () -> Unit,
+    onAdd: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    HorizontalFloatingToolbar(
+        expanded = true,
+        leadingContent = {
+            val back = stringResource(R.string.back)
+            val share = stringResource(R.string.share)
+            AppBarRow {
+                clickableIcon(
+                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                    onClick = onBack,
+                    label = back
+                )
+                clickableIcon(
+                    imageVector = Icons.Rounded.Share,
+                    onClick = onShare,
+                    label = share
+                )
+            }
+            Spacer(Modifier.size(LocalPaddings.current.small))
+        },
+        trailingContent = {
+            Spacer(Modifier.size(LocalPaddings.current.small))
+
+            val favourite = stringResource(R.string.favourite)
+            val more = stringResource(R.string.more)
+            AppBarRow {
+                clickableIcon(
+                    imageVector = Icons.Rounded.FavoriteBorder,
+                    onClick = {},
+                    label = favourite
+                )
+                clickableIcon(
+                    imageVector = Icons.Rounded.MoreVert,
+                    onClick = {},
+                    label = more
+                )
+            }
+        },
+        content = {
+            FilledIconButton(
+                modifier = Modifier.width(64.dp),
+                onClick = onAdd,
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Add,
+                    tint = MaterialTheme.colorScheme.onPrimary,
+                )
+            }
+        },
+        modifier = modifier
+    )
+}
+
+private fun AppBarRowScope.clickableIcon(
+    imageVector: ImageVector,
+    onClick: () -> Unit,
+    label: String,
+) {
+    clickableItem(
+        onClick = onClick,
+        icon = {
+            Icon(
+                imageVector = imageVector,
+                size = dimensionResource(R.dimen.bottom_toolbar_icon_size)
+            )
+        },
+        label = label
+    )
+}
+
+// TODO: Move this to core:ui or remove it.
 @Composable
 private fun Icon(
     imageVector: ImageVector,
     modifier: Modifier = Modifier,
+    size: Dp? = null,
+    tint: Color = if (isSystemInDarkTheme()) Color.White else Color.Black,
     onClick: (() -> Unit)? = null,
     contentDescription: String? = null,
 ) {
@@ -824,9 +959,18 @@ private fun Icon(
         contentDescription = contentDescription,
         modifier = modifier
             .clip(CircleShape)
-            .clickable(enabled = onClick != null) { onClick?.invoke() }
-            .padding(LocalPaddings.current.small),
-        tint = if (isSystemInDarkTheme()) Color.White else Color.Black
+            .then(
+                if (onClick != null) {
+                    Modifier.clickable { onClick.invoke() }
+                } else Modifier
+            )
+            .padding(LocalPaddings.current.small)
+            .then(
+                if (size != null) {
+                    Modifier.size(size)
+                } else Modifier
+            ),
+        tint = tint
     )
 }
 
@@ -1084,7 +1228,7 @@ private fun MediaRankings(
     onCheckedChange: (Int) -> Unit,
     rankings: ImmutableList<Pair<Media.Ranking.TimeSpan, ImmutableList<Media.Ranking>>>,
     year: String?,
-    season: Media.Season?,
+    season: Season?,
     modifier: Modifier = Modifier,
 ) {
     Column(
