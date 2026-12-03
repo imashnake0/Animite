@@ -143,9 +143,6 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.imashnake.animite.api.anilist.sanitize.media.Media
 import com.imashnake.animite.api.anilist.sanitize.media.Media.Season
-import com.imashnake.animite.api.anilist.sanitize.media.Media.Small.Type
-import com.imashnake.animite.api.anilist.sanitize.profile.User
-import com.imashnake.animite.api.anilist.type.ScoreFormat
 import com.imashnake.animite.banner.BannerLayout
 import com.imashnake.animite.core.resource.Resource
 import com.imashnake.animite.core.ui.Constants

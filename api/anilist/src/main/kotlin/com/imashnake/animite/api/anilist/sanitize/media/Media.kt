@@ -19,7 +19,6 @@ import com.imashnake.animite.api.anilist.sanitize.media.Media.Status.Companion.s
 import com.imashnake.animite.api.anilist.sanitize.profile.User.TrackingStatus
 import com.imashnake.animite.api.anilist.sanitize.profile.User.TrackingStatus.Companion.toTrackingStatus
 import com.imashnake.animite.api.anilist.type.CharacterRole
-import com.imashnake.animite.api.anilist.type.MediaCoverImage
 import com.imashnake.animite.api.anilist.type.MediaFormat
 import com.imashnake.animite.api.anilist.type.MediaListStatus
 import com.imashnake.animite.api.anilist.type.MediaRankType
