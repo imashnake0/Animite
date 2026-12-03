@@ -6,6 +6,7 @@ query MediaQuery(
 ) {
     media: Media(id: $id, type: $type) {
         id
+        type
         bannerImage
         coverImage {
             extraLarge
@@ -95,12 +96,20 @@ query MediaQuery(
 
         siteUrl
 
+        isFavourite
         mediaListEntry {
             status
             progress
             score(format: $scoreFormat)
-            media {
-                ...MediaTracking
+            startedAt {
+                year
+                month
+                day
+            }
+            completedAt {
+                year
+                month
+                day
             }
         }
     }

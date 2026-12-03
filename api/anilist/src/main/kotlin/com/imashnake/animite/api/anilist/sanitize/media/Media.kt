@@ -19,13 +19,16 @@ import com.imashnake.animite.api.anilist.sanitize.media.Media.Status.Companion.s
 import com.imashnake.animite.api.anilist.sanitize.profile.User.TrackingStatus
 import com.imashnake.animite.api.anilist.sanitize.profile.User.TrackingStatus.Companion.toTrackingStatus
 import com.imashnake.animite.api.anilist.type.CharacterRole
+import com.imashnake.animite.api.anilist.type.MediaCoverImage
 import com.imashnake.animite.api.anilist.type.MediaFormat
+import com.imashnake.animite.api.anilist.type.MediaListStatus
 import com.imashnake.animite.api.anilist.type.MediaRankType
 import com.imashnake.animite.api.anilist.type.MediaRelation
 import com.imashnake.animite.api.anilist.type.MediaSeason
 import com.imashnake.animite.api.anilist.type.MediaSort
 import com.imashnake.animite.api.anilist.type.MediaSource
 import com.imashnake.animite.api.anilist.type.MediaStatus
+import com.imashnake.animite.api.anilist.type.MediaType
 import com.imashnake.animite.api.anilist.type.ScoreFormat
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -89,6 +92,33 @@ data class Media(
     val tracking: Tracking?,
 ) {
     companion object {
+        private fun getType(type: MediaType?) = type?.name?.let { Type.valueOf(it) } ?: Type.UNKNOWN
+
+        private fun getColor(color: String?) = color ?: "#00000000"
+
+        private fun getTitle(
+            userPreferred: String?,
+            romaji: String?,
+            english: String?,
+            native: String?,
+            language: Language
+        ) = when (language) {
+            Language.DEFAULT -> userPreferred
+            Language.ROMAJI -> romaji
+            Language.ENGLISH -> english
+            Language.NATIVE -> native
+        } ?: userPreferred
+
+        private fun getFuzzyDate(
+            year: Int?,
+            month: Int?,
+            day: Int?,
+        ) = FuzzyDate(
+            formatted = getFormattedDate(year, month, day),
+            epochMillis = getEpochMillis(year, month, day),
+            yearMonthDay = Triple(year, month, day)
+        )
+
         fun getFormattedDate(
             year: Int?,
             month: Int?,
@@ -264,8 +294,8 @@ data class Media(
         ONE_SHOT;
 
         companion object {
-            fun animeFormats() = Format.entries.dropLast(3)
-            fun mangaFormats() = Format.entries.takeLast(3)
+            fun animeFormats() = entries.dropLast(3)
+            fun mangaFormats() = entries.takeLast(3)
 
             fun safeValueOf(rawValue: String): Format? = try {
                 valueOf(rawValue)
@@ -382,7 +412,7 @@ data class Media(
 
         companion object {
             fun safeValueOf(rawValue: String): Sort? = try {
-                Sort.valueOf(rawValue)
+                valueOf(rawValue)
             } catch (e: IllegalArgumentException) {
                 Log.e(EXCEPTION_TAG, "safeValueOf: $e; Source $rawValue not found.")
                 null
@@ -602,13 +632,10 @@ data class Media(
         id = query.id,
         bannerImage = query.bannerImage,
         coverImage = query.coverImage?.extraLarge ?: query.coverImage?.large ?: query.coverImage?.medium,
-        color = query.coverImage?.color ?: "#00000000",
-        title = when (language) {
-            Language.DEFAULT -> query.title?.userPreferred
-            Language.ROMAJI -> query.title?.romaji
-            Language.ENGLISH -> query.title?.english
-            Language.NATIVE -> query.title?.native
-        } ?: query.title?.userPreferred,
+        color = getColor(query.coverImage?.color),
+        title = query.title?.let {
+            getTitle(it.userPreferred, it.romaji, it.english, it.native, language)
+        },
         otherTitles = listOfNotNull(
             query.title?.romaji,
             query.title?.english,
@@ -663,20 +690,30 @@ data class Media(
             node?.mediaRecommendation?.mediaSmall?.let { Small(it, language) }
         }.toImmutableList(),
         siteUrl = query.siteUrl,
-        tracking = query.mediaListEntry?.let {
-            Tracking(
-                query = it.media?.mediaTracking ?: return@let null,
-                progress = it.progress,
-                score = it.score?.toFloat(),
-                scoreFormat = scoreFormat,
-                language = language,
-                status = it.status.toTrackingStatus(
-                    type = it.media.mediaTracking.type?.name?.let { type ->
-                        Type.valueOf(type)
-                    } ?: Type.UNKNOWN
-                )
-            )
-        }
+        tracking = Tracking(
+            id = query.id,
+            type = getType(query.type),
+            coverImage = query.coverImage?.large,
+            bannerImage = query.bannerImage,
+            color = getColor(query.coverImage?.color),
+            title = query.title?.let {
+                getTitle(it.userPreferred, it.romaji, it.english, it.native, language)
+            },
+            season = query.animeInfo.season?.sanitize(),
+            seasonYear = query.animeInfo.seasonYear,
+            isFavourite = query.isFavourite,
+            format = query.animeInfo.format?.sanitize(),
+            status = query.mediaListEntry?.status.toTrackingStatus(getType(query.type)),
+            score = query.mediaListEntry?.score?.toFloat()?.let { Score(it, scoreFormat) },
+            segments = query.animeInfo.episodes ?: query.animeInfo.nextAiringEpisode?.episode ?: query.animeInfo.chapters,
+            progress = query.mediaListEntry?.progress,
+            startedAt = query.mediaListEntry?.startedAt?.let {
+                getFuzzyDate(it.year, it.month, it.day)
+            },
+            completedAt = query.mediaListEntry?.completedAt?.let {
+                getFuzzyDate(it.year, it.month, it.day)
+            }
+        )
     )
 
     @Immutable
@@ -702,14 +739,11 @@ data class Media(
             language: Language
         ) : this(
             id = query.id,
-            type = query.type?.name?.let { Type.valueOf(it) } ?: Type.UNKNOWN,
+            type = getType(query.type),
             coverImage = query.coverImage?.extraLarge ?: query.coverImage?.large,
-            title = when (language) {
-                Language.DEFAULT -> query.title?.userPreferred
-                Language.ROMAJI -> query.title?.romaji
-                Language.ENGLISH -> query.title?.english
-                Language.NATIVE -> query.title?.native
-            } ?: query.title?.userPreferred
+            title = query.title?.let {
+                getTitle(it.userPreferred, it.romaji, it.english, it.native, language)
+            }
         )
     }
 
@@ -738,12 +772,9 @@ data class Media(
         ) : this(
             id = query.id,
             coverImage = query.coverImage?.extraLarge,
-            title = when (language) {
-                Language.DEFAULT -> query.title?.userPreferred
-                Language.ROMAJI -> query.title?.romaji
-                Language.ENGLISH -> query.title?.english
-                Language.NATIVE -> query.title?.native
-            } ?: query.title?.userPreferred,
+            title = query.title?.let {
+                getTitle(it.userPreferred, it.romaji, it.english, it.native, language)
+            },
             season = query.season?.sanitize(),
             seasonYear = query.seasonYear,
             studios = query.studios?.nodes
@@ -780,41 +811,30 @@ data class Media(
             progress: Int?,
             score: Float?,
             scoreFormat: ScoreFormat,
-            status: TrackingStatus,
+            status: MediaListStatus?,
             language: Language
         ) : this(
             id = query.id,
-            type = query.type?.name?.let { Type.valueOf(it) } ?: Type.UNKNOWN,
+            type = getType(query.type),
             coverImage = query.coverImage?.large,
             bannerImage = query.bannerImage,
             color = query.coverImage?.color,
-            title = when (language) {
-                Language.DEFAULT -> query.title?.userPreferred
-                Language.ROMAJI -> query.title?.romaji
-                Language.ENGLISH -> query.title?.english
-                Language.NATIVE -> query.title?.native
-            } ?: query.title?.userPreferred,
+            title = query.title?.let {
+                getTitle(it.userPreferred, it.romaji, it.english, it.native, language)
+            },
             season = query.season?.sanitize(),
             seasonYear = query.seasonYear,
             format = query.format?.sanitize(),
             isFavourite = query.isFavourite,
             segments = query.episodes ?: query.nextAiringEpisode?.episode ?: query.chapters,
-            status = status,
+            status = status.toTrackingStatus(getType(query.type)),
             score = score?.let { Score(it, scoreFormat) },
             progress = progress,
             startedAt = query.mediaListEntry?.startedAt?.let {
-                FuzzyDate(
-                    formatted = getFormattedDate(it.year, it.month, it.day),
-                    epochMillis = getEpochMillis(it.year, it.month, it.day),
-                    yearMonthDay = Triple(it.year, it.month, it.day)
-                )
+                getFuzzyDate(it.year, it.month, it.day)
             },
             completedAt = query.mediaListEntry?.completedAt?.let {
-                FuzzyDate(
-                    formatted = getFormattedDate(it.year, it.month, it.day),
-                    epochMillis = getEpochMillis(it.year, it.month, it.day),
-                    yearMonthDay = Triple(it.year, it.month, it.day)
-                )
+                getFuzzyDate(it.year, it.month, it.day)
             },
         )
     }

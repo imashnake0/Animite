@@ -111,11 +111,7 @@ data class User(
                         score = it.score?.toFloat(),
                         scoreFormat = scoreFormat,
                         language = language,
-                        status = it.status.toTrackingStatus(
-                            type = it.media.mediaTracking.type?.name?.let { type ->
-                                Type.valueOf(type)
-                            } ?: Type.UNKNOWN
-                        )
+                        status = it.status
                     )
                 }.toImmutableList()
             )
