@@ -633,6 +633,7 @@ fun MediaPage(
                         .renderInSharedTransitionScopeOverlay(zIndexInOverlay = 1f)
                 ) {
                     media.data?.let {
+                        LaunchedEffect(Unit) { isFavourite = it.tracking.isFavourite }
                         key(isFavourite) {
                             BottomToolbar(
                                 onBack = onBack,
@@ -863,6 +864,7 @@ fun MediaPage(
 
             if (isUpdateEntryDialogVisible) {
                 media.data?.let { media ->
+                    LaunchedEffect(Unit) { isFavourite = media.tracking.isFavourite }
                     UpdateEntryDialog(
                         item = media.tracking,
                         updateEntry = viewModel::updateMediaListEntry,
