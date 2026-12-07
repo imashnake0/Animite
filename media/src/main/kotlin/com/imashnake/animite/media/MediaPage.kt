@@ -647,7 +647,6 @@ fun MediaPage(
                                 onFavourite = {
                                     isFavourite = !isFavourite
                                     viewModel.toggleFavourite(it.tracking.type, it.id)
-                                    viewModel.refresh()
                                 },
                                 modifier = Modifier.navigationBarsPadding()
                             )
