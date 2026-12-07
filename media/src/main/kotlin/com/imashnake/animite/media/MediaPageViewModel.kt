@@ -5,12 +5,15 @@ import android.content.Context
 import android.content.Intent
 import android.content.Intent.ACTION_SEND
 import android.os.Environment
+import android.util.Log
 import androidx.core.net.toUri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.imashnake.animite.api.anilist.AnilistMediaRepository
+import com.imashnake.animite.api.anilist.AnilistUserRepository
+import com.imashnake.animite.api.anilist.EntryUpdateParams
 import com.imashnake.animite.api.anilist.sanitize.media.Media
 import com.imashnake.animite.api.anilist.sanitize.settings.Prefs
 import com.imashnake.animite.api.anilist.type.MediaType
@@ -20,7 +23,9 @@ import com.imashnake.animite.core.resource.Resource
 import com.imashnake.animite.core.resource.Resource.Companion.asResource
 import com.imashnake.animite.core.ui.Constants
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
@@ -29,18 +34,22 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.milliseconds
 
 @HiltViewModel
 @OptIn(ExperimentalCoroutinesApi::class)
 class MediaPageViewModel @Inject constructor(
     private val mediaRepository: AnilistMediaRepository,
+    private val userRepository: AnilistUserRepository,
     preferencesRepository: PreferencesRepository,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
     private val navArgs = savedStateHandle.toRoute<MediaPage>()
 
     private val refreshTrigger = MutableSharedFlow<Unit>()
+    var useNetwork = false
 
     val source = savedStateHandle.getStateFlow(Constants.SOURCE, navArgs.source)
     val id = savedStateHandle.getStateFlow(Constants.ID, navArgs.id)
@@ -74,6 +83,7 @@ class MediaPageViewModel @Inject constructor(
         mediaRepository.fetchMedia(
             id = navArgs.id,
             mediaType = MediaType.safeValueOf(navArgs.mediaType),
+            useNetwork = useNetwork,
             perPage = prefs.listSize,
             language = prefs.language,
             scoreFormat = prefs.scoreFormat
@@ -83,6 +93,27 @@ class MediaPageViewModel @Inject constructor(
         started = SharingStarted.WhileSubscribed(1000),
         initialValue = Resource.loading()
     )
+
+    fun updateMediaListEntry(params: EntryUpdateParams) = viewModelScope.launch(Dispatchers.IO) {
+        userRepository.updateMediaListEntry(params = params).collect {
+            Log.d("UpdatedMediaListEntry", "updateMediaListEntry: id: ${it.getOrNull()?.mediaId}")
+        }
+        refresh()
+    }
+
+    fun toggleFavourite(type: Media.Small.Type, id: Int) = viewModelScope.launch(Dispatchers.IO) {
+        userRepository.toggleFavourite(type = type, id = id).collect {
+            Log.d("FavouritedMedia", "toggleFavourite: id: $id")
+        }
+        refresh()
+    }
+
+    fun refresh() = viewModelScope.launch(Dispatchers.IO) {
+        useNetwork = true
+        refreshTrigger.emit(Unit)
+        delay(250.milliseconds)
+        useNetwork = false
+    }
 
     fun requestDownloadImage(imageUrl: String): DownloadManager.Request =
         DownloadManager.Request(imageUrl.toUri())

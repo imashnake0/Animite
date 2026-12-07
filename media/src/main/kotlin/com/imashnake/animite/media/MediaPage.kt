@@ -852,8 +852,8 @@ fun MediaPage(
                 media.data?.let { media ->
                     UpdateEntryDialog(
                         item = media.tracking,
-                        updateEntry = {},
-                        favouriteEntry = {},
+                        updateEntry = viewModel::updateMediaListEntry,
+                        favouriteEntry = { viewModel.toggleFavourite(media.tracking.type, it) },
                         onDismissRequest = { isUpdateEntryDialogVisible = false },
                         useExpressiveProgressIndicator = true,
                     )

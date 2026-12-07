@@ -111,6 +111,7 @@ class AnilistMediaRepository(
     fun fetchMedia(
         id: Int?,
         mediaType: MediaType,
+        useNetwork: Boolean,
         perPage: Int = 10,
         scoreFormat: ScoreFormat,
         language: Media.Language = Media.Language.DEFAULT,
@@ -122,7 +123,11 @@ class AnilistMediaRepository(
                 perPage = Optional.presentIfNotNull(perPage)
             )
         )
-        .fetchPolicy(FetchPolicy.CacheFirst)
+        .fetchPolicy(
+            fetchPolicy = if (useNetwork) {
+                FetchPolicy.NetworkFirst
+            } else FetchPolicy.CacheFirst
+        )
         .toFlow()
         .filter { it.exception == null }
         .asResult { Media(it.media!!, scoreFormat, language) }

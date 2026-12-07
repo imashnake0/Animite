@@ -60,6 +60,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.fastForEachIndexed
 import androidx.compose.ui.util.fastMapNotNull
+import androidx.compose.ui.util.fastRoundToInt
 import com.imashnake.animite.api.anilist.EntryUpdateParams
 import com.imashnake.animite.api.anilist.sanitize.media.Media
 import com.imashnake.animite.api.anilist.sanitize.profile.User
@@ -458,7 +459,7 @@ private fun MediaTrackingItem(
 
                         item.score?.let { score ->
                             if (score.format == ScoreFormat.POINT_5) {
-                                val filledStars = score.value.toInt()
+                                val filledStars = score.value.fastRoundToInt()
                                 Crossfade(filledStars) {
                                     Row {
                                         repeat(it) { Star(filled = true) }
@@ -528,8 +529,8 @@ fun RowScope.Score(
                 Text(
                     text = when (score.format) {
                         ScoreFormat.POINT_100,
-                        ScoreFormat.POINT_10 -> score.value.toInt()
-                        ScoreFormat.POINT_10_DECIMAL -> score.value
+                        ScoreFormat.POINT_10 -> score.value.fastRoundToInt()
+                        ScoreFormat.POINT_10_DECIMAL -> (score.value * 10f).fastRoundToInt() / 10f
                         else -> ""
                     }.toString(),
                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
