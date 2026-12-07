@@ -274,7 +274,7 @@ fun MediaPage(
             scrollState = scrollState,
             modifier = Modifier.background(MaterialTheme.colorScheme.background)
         ) {
-            var isFavourite by rememberSaveable { mutableStateOf(media.data?.tracking?.isFavourite ?: false) }
+            var isFavourite by rememberSaveable { mutableStateOf(false) }
 
             with(sharedTransitionScope) {
                 Box(
