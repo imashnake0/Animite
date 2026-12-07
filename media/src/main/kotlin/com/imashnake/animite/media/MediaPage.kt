@@ -640,7 +640,7 @@ fun MediaPage(
                                 )
                             },
                             onAdd = { isUpdateEntryDialogVisible = true },
-                            isFavourite = true,
+                            isFavourite = it.tracking.isFavourite,
                             onFavourite = {},
                             modifier = Modifier.navigationBarsPadding()
                         )
@@ -883,6 +883,7 @@ private fun BottomToolbar(
     onFavourite: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val isDark = isSystemInDarkTheme()
     HorizontalFloatingToolbar(
         expanded = true,
         leadingContent = {
@@ -892,12 +893,14 @@ private fun BottomToolbar(
                 clickableIcon(
                     imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                     onClick = onBack,
-                    label = back
+                    label = back,
+                    tint = if (isDark) Color.White else Color.Black,
                 )
                 clickableIcon(
                     imageVector = Icons.Rounded.Share,
                     onClick = onShare,
-                    label = share
+                    label = share,
+                    tint = if (isDark) Color.White else Color.Black,
                 )
             }
             Spacer(Modifier.size(LocalPaddings.current.small))
@@ -909,17 +912,17 @@ private fun BottomToolbar(
             val more = stringResource(R.string.more)
             val notFavouriteTint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
             AppBarRow {
-                toggleableIcon(
+                clickableIcon(
                     imageVector = if (isFavourite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                    toggled = isFavourite,
-                    toggle = onFavourite,
+                    onClick = onFavourite,
                     tint = if (isFavourite) Color(FAVOURITE_COLOR) else notFavouriteTint,
                     label = favourite
                 )
                 clickableIcon(
                     imageVector = Icons.Rounded.MoreVert,
                     onClick = {},
-                    label = more
+                    label = more,
+                    tint = if (isDark) Color.White else Color.Black,
                 )
             }
         },
@@ -940,6 +943,7 @@ private fun BottomToolbar(
 
 private fun AppBarRowScope.clickableIcon(
     imageVector: ImageVector,
+    tint: Color,
     onClick: () -> Unit,
     label: String,
 ) {
@@ -948,28 +952,8 @@ private fun AppBarRowScope.clickableIcon(
         icon = {
             Icon(
                 imageVector = imageVector,
+                tint = tint,
                 size = dimensionResource(R.dimen.bottom_toolbar_icon_size)
-            )
-        },
-        label = label
-    )
-}
-
-private fun AppBarRowScope.toggleableIcon(
-    imageVector: ImageVector,
-    toggled: Boolean,
-    toggle: () -> Unit,
-    tint: Color,
-    label: String,
-) {
-    toggleableItem(
-        checked = toggled,
-        onCheckedChange = { toggle() },
-        icon = {
-            Icon(
-                imageVector = imageVector,
-                size = dimensionResource(R.dimen.bottom_toolbar_icon_size),
-                tint = tint
             )
         },
         label = label
