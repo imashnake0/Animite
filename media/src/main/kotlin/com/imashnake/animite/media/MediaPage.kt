@@ -95,6 +95,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -161,6 +162,7 @@ import com.imashnake.animite.core.ui.ext.crossfadeModel
 import com.imashnake.animite.core.ui.ext.horizontalOnly
 import com.imashnake.animite.core.ui.layout.NestedScrollableContent
 import com.imashnake.animite.core.ui.layout.TranslucentStatusBarLayout
+import com.imashnake.animite.media.entry.FAVOURITE_COLOR
 import com.imashnake.animite.media.entry.UpdateEntryDialog
 import com.imashnake.animite.media.ext.icon
 import com.imashnake.animite.media.ext.res
@@ -628,17 +630,21 @@ fun MediaPage(
                         .align(Alignment.BottomCenter)
                         .renderInSharedTransitionScopeOverlay(zIndexInOverlay = 1f)
                 ) {
-                    BottomToolbar(
-                        onBack = onBack,
-                        onShare = {
-                            viewModel.shareText(
-                                linkUrl = media.data?.siteUrl,
-                                context = context
-                            )
-                        },
-                        onAdd = { isUpdateEntryDialogVisible = true },
-                        modifier = Modifier.navigationBarsPadding()
-                    )
+                    media.data?.let {
+                        BottomToolbar(
+                            onBack = onBack,
+                            onShare = {
+                                viewModel.shareText(
+                                    linkUrl = it.siteUrl,
+                                    context = context
+                                )
+                            },
+                            onAdd = { isUpdateEntryDialogVisible = true },
+                            isFavourite = true,
+                            onFavourite = {},
+                            modifier = Modifier.navigationBarsPadding()
+                        )
+                    }
                 }
             }
 
@@ -873,6 +879,8 @@ private fun BottomToolbar(
     onBack: () -> Unit,
     onShare: () -> Unit,
     onAdd: () -> Unit,
+    isFavourite: Boolean,
+    onFavourite: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     HorizontalFloatingToolbar(
@@ -899,10 +907,13 @@ private fun BottomToolbar(
 
             val favourite = stringResource(R.string.favourite)
             val more = stringResource(R.string.more)
+            val notFavouriteTint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
             AppBarRow {
-                clickableIcon(
-                    imageVector = Icons.Rounded.FavoriteBorder,
-                    onClick = {},
+                toggleableIcon(
+                    imageVector = if (isFavourite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                    toggled = isFavourite,
+                    toggle = onFavourite,
+                    tint = if (isFavourite) Color(FAVOURITE_COLOR) else notFavouriteTint,
                     label = favourite
                 )
                 clickableIcon(
@@ -938,6 +949,27 @@ private fun AppBarRowScope.clickableIcon(
             Icon(
                 imageVector = imageVector,
                 size = dimensionResource(R.dimen.bottom_toolbar_icon_size)
+            )
+        },
+        label = label
+    )
+}
+
+private fun AppBarRowScope.toggleableIcon(
+    imageVector: ImageVector,
+    toggled: Boolean,
+    toggle: () -> Unit,
+    tint: Color,
+    label: String,
+) {
+    toggleableItem(
+        checked = toggled,
+        onCheckedChange = { toggle() },
+        icon = {
+            Icon(
+                imageVector = imageVector,
+                size = dimensionResource(R.dimen.bottom_toolbar_icon_size),
+                tint = tint
             )
         },
         label = label

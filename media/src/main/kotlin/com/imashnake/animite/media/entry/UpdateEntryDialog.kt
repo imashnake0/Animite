@@ -130,7 +130,7 @@ import me.saket.cascade.CascadeDropdownMenu
 import me.saket.cascade.rememberCascadeState
 import kotlin.time.Instant
 
-private const val FAVOURITE_COLOR = 0xFFF14F4F
+const val FAVOURITE_COLOR = 0xFFF14F4F
 private const val HALF_DAY_MILLIS = 86400000L
 
 // TODO: This padding cannot be removed.
