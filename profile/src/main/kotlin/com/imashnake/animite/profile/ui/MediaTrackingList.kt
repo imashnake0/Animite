@@ -492,12 +492,9 @@ private fun MediaTrackingItem(
     }
 
     if (isUpdateEntryDialogVisible) {
-        var isFavourite by rememberSaveable { mutableStateOf(item.isFavourite) }
         UpdateEntryDialog(
             item = item,
             updateEntry = updateEntry,
-            isFavourite = isFavourite,
-            setIsFavourite = { isFavourite = it },
             favouriteEntry = favouriteEntry,
             onDismissRequest = { isUpdateEntryDialogVisible = false },
             useExpressiveProgressIndicator = useExpressiveProgressIndicator,

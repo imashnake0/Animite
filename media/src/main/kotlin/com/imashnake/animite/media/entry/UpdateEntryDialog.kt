@@ -141,8 +141,6 @@ private val DropdownMenuItemHorizontalPadding = 12.dp
 fun UpdateEntryDialog(
     item: Media.Tracking,
     updateEntry: (params: EntryUpdateParams) -> Unit,
-    isFavourite: Boolean,
-    setIsFavourite: (Boolean) -> Unit,
     favouriteEntry: (id: Int) -> Unit,
     onDismissRequest: () -> Unit,
     useExpressiveProgressIndicator: Boolean,
@@ -151,6 +149,7 @@ fun UpdateEntryDialog(
     val haptic = LocalHapticFeedback.current
 
     // TODO: Please move these along with logic to the VM.
+    var isFavourite by rememberSaveable { mutableStateOf(item.isFavourite) }
     var selectedStatus by rememberSaveable { mutableStateOf(item.status) }
     var currentScore by rememberMediaScore(item.score)
     var currentProgress by rememberSaveable { mutableStateOf(item.progress) }
@@ -179,7 +178,7 @@ fun UpdateEntryDialog(
                     haptic.performHapticFeedback(
                         if (isFavourite) ToggleOff else Reject
                     )
-                    setIsFavourite(!isFavourite)
+                    isFavourite = !isFavourite
                 },
                 tintColor = item.color?.toColorInt()
                     ?.let { int -> Color(int) }
@@ -359,7 +358,7 @@ fun UpdateEntryDialog(
                                 ),
                                 onClick = {
                                     haptic.performHapticFeedback(Reject)
-                                    setIsFavourite(item.isFavourite)
+                                    isFavourite = item.isFavourite
                                     selectedStatus = item.status
                                     currentScore = item.score
                                     currentProgress = item.progress

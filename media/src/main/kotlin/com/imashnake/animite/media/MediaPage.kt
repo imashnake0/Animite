@@ -274,8 +274,6 @@ fun MediaPage(
             scrollState = scrollState,
             modifier = Modifier.background(MaterialTheme.colorScheme.background)
         ) {
-            var isFavourite by rememberSaveable { mutableStateOf(media.data?.tracking?.isFavourite ?: false) }
-
             with(sharedTransitionScope) {
                 Box(
                     Modifier
@@ -633,25 +631,19 @@ fun MediaPage(
                         .renderInSharedTransitionScopeOverlay(zIndexInOverlay = 1f)
                 ) {
                     media.data?.let {
-                        key(isFavourite) {
-                            BottomToolbar(
-                                onBack = onBack,
-                                onShare = {
-                                    viewModel.shareText(
-                                        linkUrl = it.siteUrl,
-                                        context = context
-                                    )
-                                },
-                                onAdd = { isUpdateEntryDialogVisible = true },
-                                isFavourite = isFavourite,
-                                onFavourite = {
-                                    isFavourite = !isFavourite
-                                    viewModel.toggleFavourite(it.tracking.type, it.id)
-                                    viewModel.refresh()
-                                },
-                                modifier = Modifier.navigationBarsPadding()
-                            )
-                        }
+                        BottomToolbar(
+                            onBack = onBack,
+                            onShare = {
+                                viewModel.shareText(
+                                    linkUrl = it.siteUrl,
+                                    context = context
+                                )
+                            },
+                            onAdd = { isUpdateEntryDialogVisible = true },
+                            isFavourite = it.tracking.isFavourite,
+                            onFavourite = {},
+                            modifier = Modifier.navigationBarsPadding()
+                        )
                     }
                 }
             }
@@ -867,8 +859,6 @@ fun MediaPage(
                     UpdateEntryDialog(
                         item = media.tracking,
                         updateEntry = viewModel::updateMediaListEntry,
-                        isFavourite = isFavourite,
-                        setIsFavourite = { isFavourite = it },
                         favouriteEntry = { viewModel.toggleFavourite(media.tracking.type, it) },
                         onDismissRequest = { isUpdateEntryDialogVisible = false },
                         useExpressiveProgressIndicator = true,
