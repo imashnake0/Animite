@@ -227,6 +227,8 @@ fun MediaPage(
     val listSize by viewModel.listSize.collectAsState()
     val id by viewModel.id.collectAsState()
 
+    val isLoggedIn by viewModel.isLoggedIn.collectAsState(initial = false)
+
     var showDetailsSheet by remember { mutableStateOf(false) }
     val detailsSheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
 
@@ -634,6 +636,7 @@ fun MediaPage(
                                 .renderInSharedTransitionScopeOverlay(zIndexInOverlay = 1f)
                         ) {
                             BottomToolbar(
+                                isLoggedIn = isLoggedIn,
                                 onBack = onBack,
                                 onShare = {
                                     viewModel.shareText(
@@ -884,6 +887,7 @@ fun MediaPage(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun BottomToolbar(
+    isLoggedIn: Boolean,
     onBack: () -> Unit,
     onShare: () -> Unit,
     onAdd: () -> Unit,
@@ -924,7 +928,8 @@ private fun BottomToolbar(
                     imageVector = if (isFavourite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
                     onClick = onFavourite,
                     tint = if (isFavourite) Color(FAVOURITE_COLOR) else notFavouriteTint,
-                    label = favourite
+                    label = favourite,
+                    enabled = isLoggedIn
                 )
                 clickableIcon(
                     imageVector = Icons.Rounded.MoreVert,
@@ -938,6 +943,7 @@ private fun BottomToolbar(
             FilledIconButton(
                 modifier = Modifier.width(64.dp),
                 onClick = onAdd,
+                enabled = isLoggedIn
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Add,
@@ -954,6 +960,7 @@ private fun AppBarRowScope.clickableIcon(
     tint: Color,
     onClick: () -> Unit,
     label: String,
+    enabled: Boolean = true
 ) {
     clickableItem(
         onClick = onClick,
@@ -964,7 +971,8 @@ private fun AppBarRowScope.clickableIcon(
                 size = dimensionResource(R.dimen.bottom_toolbar_icon_size)
             )
         },
-        label = label
+        label = label,
+        enabled = enabled
     )
 }
 

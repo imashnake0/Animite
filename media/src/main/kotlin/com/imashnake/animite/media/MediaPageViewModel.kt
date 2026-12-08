@@ -75,6 +75,10 @@ class MediaPageViewModel @Inject constructor(
         }
     )
 
+    val isLoggedIn = preferencesRepository
+        .accessToken
+        .map { !it.isNullOrEmpty() }
+
     val media = combine(
         flow = refreshTrigger.onStart { emit(Unit) },
         flow2 = prefs,
