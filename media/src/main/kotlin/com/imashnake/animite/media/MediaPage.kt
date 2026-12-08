@@ -142,8 +142,11 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import com.imashnake.animite.api.anilist.EntryUpdateParams
 import com.imashnake.animite.api.anilist.sanitize.media.Media
 import com.imashnake.animite.api.anilist.sanitize.media.Media.Season
+import com.imashnake.animite.api.anilist.sanitize.profile.User
+import com.imashnake.animite.api.anilist.type.ScoreFormat
 import com.imashnake.animite.banner.BannerLayout
 import com.imashnake.animite.core.resource.Resource
 import com.imashnake.animite.core.ui.Constants
@@ -623,6 +626,8 @@ fun MediaPage(
 
                 media.data?.let { media ->
                     key(media.tracking.isFavourite) {
+                        var isFavourite by rememberSaveable { mutableStateOf(media.tracking.isFavourite) }
+
                         AnimatedVisibility(
                             visible = !isTransitionActive && (scrollState.lastScrolledBackward || isAtTop) && isBottomBarVisible,
                             enter = fadeIn() + slideInVertically { it },
@@ -640,8 +645,9 @@ fun MediaPage(
                                     )
                                 },
                                 onAdd = { isUpdateEntryDialogVisible = true },
-                                isFavourite = media.tracking.isFavourite,
+                                isFavourite = isFavourite,
                                 onFavourite = {
+                                    isFavourite = !isFavourite
                                     viewModel.toggleFavourite(media.tracking.type, media.id)
                                 },
                                 modifier = Modifier.navigationBarsPadding()
@@ -652,6 +658,8 @@ fun MediaPage(
                             UpdateEntryDialog(
                                 item = media.tracking,
                                 updateEntry = viewModel::updateMediaListEntry,
+                                isFavourite = isFavourite,
+                                setIsFavourite = { isFavourite = it },
                                 favouriteEntry = {
                                     viewModel.toggleFavourite(media.tracking.type, media.id)
                                 },
