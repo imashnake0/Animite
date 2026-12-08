@@ -95,6 +95,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -620,29 +621,44 @@ fun MediaPage(
                     }
                 }
 
+                media.data?.let { media ->
+                    key(media.tracking.isFavourite) {
+                        AnimatedVisibility(
+                            visible = !isTransitionActive && (scrollState.lastScrolledBackward || isAtTop) && isBottomBarVisible,
+                            enter = fadeIn() + slideInVertically { it },
+                            exit = fadeOut() + slideOutVertically { it },
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .renderInSharedTransitionScopeOverlay(zIndexInOverlay = 1f)
+                        ) {
+                            BottomToolbar(
+                                onBack = onBack,
+                                onShare = {
+                                    viewModel.shareText(
+                                        linkUrl = media.siteUrl,
+                                        context = context
+                                    )
+                                },
+                                onAdd = { isUpdateEntryDialogVisible = true },
+                                isFavourite = media.tracking.isFavourite,
+                                onFavourite = {
+                                    viewModel.toggleFavourite(media.tracking.type, media.id)
+                                },
+                                modifier = Modifier.navigationBarsPadding()
+                            )
+                        }
 
-                AnimatedVisibility(
-                    visible = !isTransitionActive && (scrollState.lastScrolledBackward || isAtTop) && isBottomBarVisible,
-                    enter = fadeIn() + slideInVertically { it },
-                    exit = fadeOut() + slideOutVertically { it },
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .renderInSharedTransitionScopeOverlay(zIndexInOverlay = 1f)
-                ) {
-                    media.data?.let {
-                        BottomToolbar(
-                            onBack = onBack,
-                            onShare = {
-                                viewModel.shareText(
-                                    linkUrl = it.siteUrl,
-                                    context = context
-                                )
-                            },
-                            onAdd = { isUpdateEntryDialogVisible = true },
-                            isFavourite = it.tracking.isFavourite,
-                            onFavourite = {},
-                            modifier = Modifier.navigationBarsPadding()
-                        )
+                        if (isUpdateEntryDialogVisible) {
+                            UpdateEntryDialog(
+                                item = media.tracking,
+                                updateEntry = viewModel::updateMediaListEntry,
+                                favouriteEntry = {
+                                    viewModel.toggleFavourite(media.tracking.type, media.id)
+                                },
+                                onDismissRequest = { isUpdateEntryDialogVisible = false },
+                                useExpressiveProgressIndicator = true,
+                            )
+                        }
                     }
                 }
             }
@@ -850,18 +866,6 @@ fun MediaPage(
                             }
                         }
                     }
-                }
-            }
-
-            if (isUpdateEntryDialogVisible) {
-                media.data?.let { media ->
-                    UpdateEntryDialog(
-                        item = media.tracking,
-                        updateEntry = viewModel::updateMediaListEntry,
-                        favouriteEntry = { viewModel.toggleFavourite(media.tracking.type, it) },
-                        onDismissRequest = { isUpdateEntryDialogVisible = false },
-                        useExpressiveProgressIndicator = true,
-                    )
                 }
             }
         }
