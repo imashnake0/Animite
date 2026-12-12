@@ -78,6 +78,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
@@ -947,7 +948,7 @@ private fun BottomToolbar(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Add,
-                    tint = MaterialTheme.colorScheme.onPrimary,
+                    tint = LocalContentColor.current,
                 )
             }
         },
@@ -1438,6 +1439,7 @@ private fun MediaCredits(
             tagMinLines = tagMinLines,
             label = credit.name,
             onClick = { onCreditClick(index, credit) },
+            modifier = Modifier.animateItem()
         )
     }
 }
@@ -1643,6 +1645,7 @@ private fun MediaRelations(
             tag = media.first?.let { stringResource(it.res) },
             label = media.second.title,
             onClick = { onItemClicked(media.second) },
+            modifier = Modifier.animateItem()
         )
     }
 }
@@ -1665,6 +1668,7 @@ private fun MediaRecommendations(
             tag = null,
             label = media.title,
             onClick = { onItemClicked(media) },
+            modifier = Modifier.animateItem()
         )
     }
 }
