@@ -85,10 +85,6 @@ private fun UserFavouriteLists(
                 title = namedList.name,
                 mediaList = namedList.list,
                 contentPadding = contentPadding.horizontalOnly,
-                contentId = {
-                    when {
-                    }
-                }
             ) { _, item ->
                 when(item) {
                     is Media.Small -> {
