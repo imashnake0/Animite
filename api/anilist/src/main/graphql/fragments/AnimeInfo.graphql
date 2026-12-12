@@ -5,6 +5,10 @@ fragment AnimeInfo on Media {
     }
     format
     episodes
+    chapters
+    nextAiringEpisode {
+        episode
+    }
     duration
     status
     startDate {

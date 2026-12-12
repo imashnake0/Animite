@@ -25,6 +25,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.graphics.res.animatedVectorResource
 import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
 import androidx.compose.animation.graphics.vector.AnimatedImageVector
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -36,6 +38,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.aspectRatio
@@ -43,6 +46,7 @@ import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.layout.requiredSize
@@ -61,11 +65,20 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material3.AppBarRow
+import androidx.compose.material3.AppBarRowScope
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
@@ -83,6 +96,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -117,6 +131,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.fastDistinctBy
@@ -129,6 +144,7 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.imashnake.animite.api.anilist.sanitize.media.Media
+import com.imashnake.animite.api.anilist.sanitize.media.Media.Season
 import com.imashnake.animite.banner.BannerLayout
 import com.imashnake.animite.core.resource.Resource
 import com.imashnake.animite.core.ui.Constants
@@ -147,6 +163,8 @@ import com.imashnake.animite.core.ui.ext.crossfadeModel
 import com.imashnake.animite.core.ui.ext.horizontalOnly
 import com.imashnake.animite.core.ui.layout.NestedScrollableContent
 import com.imashnake.animite.core.ui.layout.TranslucentStatusBarLayout
+import com.imashnake.animite.media.entry.FAVOURITE_COLOR
+import com.imashnake.animite.media.entry.UpdateEntryDialog
 import com.imashnake.animite.media.ext.icon
 import com.imashnake.animite.media.ext.res
 import com.imashnake.animite.media.ext.title
@@ -168,6 +186,7 @@ import me.saket.telephoto.zoomable.coil3.ZoomableAsyncImage
 import kotlin.math.absoluteValue
 import kotlin.time.Clock
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
 private const val RECOMMENDATIONS = "Recommendations"
@@ -190,6 +209,7 @@ fun MediaPage(
     isAmoled: Boolean,
     zoomableMediaImage: String?,
     setZoomableMediaImage: (imageUrl: String?) -> Unit,
+    setSearchFabColor: (Color) -> Unit,
     sharedTransitionScope: SharedTransitionScope,
     animatedVisibilityScope: AnimatedVisibilityScope,
     contentWindowInsets: WindowInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout),
@@ -199,6 +219,7 @@ fun MediaPage(
     val horizontalInsets = insetPaddingValues.horizontalOnly
 
     val scrollState = rememberScrollState()
+    val isAtTop by remember { derivedStateOf { scrollState.value == 0 } }
 
     val context = LocalContext.current
 
@@ -206,6 +227,8 @@ fun MediaPage(
     val source by viewModel.source.collectAsState()
     val listSize by viewModel.listSize.collectAsState()
     val id by viewModel.id.collectAsState()
+
+    val isLoggedIn by viewModel.isLoggedIn.collectAsState(initial = false)
 
     var showDetailsSheet by remember { mutableStateOf(false) }
     val detailsSheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
@@ -224,6 +247,18 @@ fun MediaPage(
         deviceScreenCornerRadius.toDp()
     }
 
+    var isBottomBarVisible by remember { mutableStateOf(false) }
+    LaunchedEffect(zoomableMediaImage) {
+        if (zoomableMediaImage != null) {
+            isBottomBarVisible = false
+        } else {
+            delay(250.milliseconds)
+            isBottomBarVisible = true
+        }
+    }
+
+    var isUpdateEntryDialogVisible by rememberSaveable { mutableStateOf(false) }
+
     MaterialTheme(
         colorScheme = animateColorScheme(
             rememberColorSchemeFor(
@@ -233,6 +268,11 @@ fun MediaPage(
             ),
         )
     ) {
+        val primary = MaterialTheme.colorScheme.primary
+        LaunchedEffect(primary) {
+            setSearchFabColor(primary)
+        }
+
         TranslucentStatusBarLayout(
             scrollState = scrollState,
             modifier = Modifier.background(MaterialTheme.colorScheme.background)
@@ -451,7 +491,6 @@ fun MediaPage(
                         }
                     }
 
-                    val isAtTop by remember { derivedStateOf { scrollState.value == 0 } }
                     val offset by animateDpAsState(
                         targetValue = if (isAtTop)
                             0.dp
@@ -498,19 +537,6 @@ fun MediaPage(
                             )
                         )
                     }
-
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                        onClick = onBack,
-                        contentDescription = stringResource(R.string.back),
-                        modifier = Modifier
-                            .align(Alignment.TopStart)
-                            .padding(insetPaddingValues)
-                            .padding(
-                                start = LocalPaddings.current.medium,
-                                top = LocalPaddings.current.small
-                            )
-                    )
                 }
 
                 AnimatedVisibility(
@@ -594,6 +620,53 @@ fun MediaPage(
                                     Icon(imageVector = ImageVector.vectorResource(R.drawable.download_done))
                                 }
                             }
+                        }
+                    }
+                }
+
+                media.data?.let { media ->
+                    key(media.tracking.isFavourite) {
+                        var isFavourite by rememberSaveable { mutableStateOf(media.tracking.isFavourite) }
+
+                        AnimatedVisibility(
+                            visible = !isTransitionActive && (scrollState.lastScrolledBackward || isAtTop) && isBottomBarVisible,
+                            enter = fadeIn() + slideInVertically { it },
+                            exit = fadeOut() + slideOutVertically { it },
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .renderInSharedTransitionScopeOverlay(zIndexInOverlay = 1f)
+                        ) {
+                            BottomToolbar(
+                                isLoggedIn = isLoggedIn,
+                                onBack = onBack,
+                                onShare = {
+                                    viewModel.shareText(
+                                        linkUrl = media.siteUrl,
+                                        context = context
+                                    )
+                                },
+                                onAdd = { isUpdateEntryDialogVisible = true },
+                                isFavourite = isFavourite,
+                                onFavourite = {
+                                    isFavourite = !isFavourite
+                                    viewModel.toggleFavourite(media.tracking.type, media.id)
+                                },
+                                modifier = Modifier.navigationBarsPadding()
+                            )
+                        }
+
+                        if (isUpdateEntryDialogVisible) {
+                            UpdateEntryDialog(
+                                item = media.tracking,
+                                updateEntry = viewModel::updateMediaListEntry,
+                                isFavourite = isFavourite,
+                                setIsFavourite = { isFavourite = it },
+                                favouriteEntry = {
+                                    viewModel.toggleFavourite(media.tracking.type, media.id)
+                                },
+                                onDismissRequest = { isUpdateEntryDialogVisible = false },
+                                useExpressiveProgressIndicator = true,
+                            )
                         }
                     }
                 }
@@ -812,10 +885,105 @@ fun MediaPage(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun BottomToolbar(
+    isLoggedIn: Boolean,
+    onBack: () -> Unit,
+    onShare: () -> Unit,
+    onAdd: () -> Unit,
+    isFavourite: Boolean,
+    onFavourite: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val isDark = isSystemInDarkTheme()
+    HorizontalFloatingToolbar(
+        expanded = true,
+        leadingContent = {
+            val back = stringResource(R.string.back)
+            val share = stringResource(R.string.share)
+            AppBarRow {
+                clickableIcon(
+                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                    onClick = onBack,
+                    label = back,
+                    tint = if (isDark) Color.White else Color.Black,
+                )
+                clickableIcon(
+                    imageVector = Icons.Rounded.Share,
+                    onClick = onShare,
+                    label = share,
+                    tint = if (isDark) Color.White else Color.Black,
+                )
+            }
+            Spacer(Modifier.size(LocalPaddings.current.small))
+        },
+        trailingContent = {
+            Spacer(Modifier.size(LocalPaddings.current.small))
+
+            val favourite = stringResource(R.string.favourite)
+            val more = stringResource(R.string.more)
+            val notFavouriteTint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+            AppBarRow {
+                clickableIcon(
+                    imageVector = if (isFavourite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                    onClick = onFavourite,
+                    tint = if (isFavourite) Color(FAVOURITE_COLOR) else notFavouriteTint,
+                    label = favourite,
+                    enabled = isLoggedIn
+                )
+                clickableIcon(
+                    imageVector = Icons.Rounded.MoreVert,
+                    onClick = {},
+                    label = more,
+                    tint = if (isDark) Color.White else Color.Black,
+                )
+            }
+        },
+        content = {
+            FilledIconButton(
+                modifier = Modifier.width(64.dp),
+                onClick = onAdd,
+                enabled = isLoggedIn
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Add,
+                    tint = LocalContentColor.current,
+                )
+            }
+        },
+        modifier = modifier
+    )
+}
+
+private fun AppBarRowScope.clickableIcon(
+    imageVector: ImageVector,
+    tint: Color,
+    onClick: () -> Unit,
+    label: String,
+    enabled: Boolean = true
+) {
+    clickableItem(
+        onClick = onClick,
+        icon = {
+            Icon(
+                imageVector = imageVector,
+                tint = tint,
+                size = dimensionResource(R.dimen.bottom_toolbar_icon_size)
+            )
+        },
+        label = label,
+        enabled = enabled
+    )
+}
+
+// TODO: Move this to core:ui or remove it.
 @Composable
 private fun Icon(
     imageVector: ImageVector,
     modifier: Modifier = Modifier,
+    size: Dp? = null,
+    tint: Color = if (isSystemInDarkTheme()) Color.White else Color.Black,
     onClick: (() -> Unit)? = null,
     contentDescription: String? = null,
 ) {
@@ -824,9 +992,18 @@ private fun Icon(
         contentDescription = contentDescription,
         modifier = modifier
             .clip(CircleShape)
-            .clickable(enabled = onClick != null) { onClick?.invoke() }
-            .padding(LocalPaddings.current.small),
-        tint = if (isSystemInDarkTheme()) Color.White else Color.Black
+            .then(
+                if (onClick != null) {
+                    Modifier.clickable { onClick.invoke() }
+                } else Modifier
+            )
+            .padding(LocalPaddings.current.small)
+            .then(
+                if (size != null) {
+                    Modifier.size(size)
+                } else Modifier
+            ),
+        tint = tint
     )
 }
 
@@ -1084,7 +1261,7 @@ private fun MediaRankings(
     onCheckedChange: (Int) -> Unit,
     rankings: ImmutableList<Pair<Media.Ranking.TimeSpan, ImmutableList<Media.Ranking>>>,
     year: String?,
-    season: Media.Season?,
+    season: Season?,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -1262,6 +1439,7 @@ private fun MediaCredits(
             tagMinLines = tagMinLines,
             label = credit.name,
             onClick = { onCreditClick(index, credit) },
+            modifier = Modifier.animateItem()
         )
     }
 }
@@ -1467,6 +1645,7 @@ private fun MediaRelations(
             tag = media.first?.let { stringResource(it.res) },
             label = media.second.title,
             onClick = { onItemClicked(media.second) },
+            modifier = Modifier.animateItem()
         )
     }
 }
@@ -1489,6 +1668,7 @@ private fun MediaRecommendations(
             tag = null,
             label = media.title,
             onClick = { onItemClicked(media) },
+            modifier = Modifier.animateItem()
         )
     }
 }

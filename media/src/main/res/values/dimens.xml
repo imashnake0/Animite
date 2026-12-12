@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <dimen name="bottom_toolbar_height">56dp</dimen>
+    <dimen name="bottom_toolbar_icon_size">20dp</dimen>
+
     <dimen name="media_details_height">172dp</dimen>
     <dimen name="media_card_width">140dp</dimen>
     <dimen name="media_image_height">200dp</dimen>
@@ -14,4 +17,15 @@
     <dimen name="media_type_selector_round">32dp</dimen>
 
     <dimen name="trailer_corner_radius">30dp</dimen>
+
+    <dimen name="favourite_icon_size">20dp</dimen>
+
+    <dimen name="date_picker_chip_height">60dp</dimen>
+    <dimen name="date_picker_chip_icon_size">20dp</dimen>
+
+    <dimen name="tracking_list_header_height">60dp</dimen>
+    <dimen name="tracking_list_header_icon_size">20dp</dimen>
+
+    <dimen name="dialog_star_icon_size">24dp</dimen>
+    <dimen name="smiley_icon_size">24dp</dimen>
 </resources>

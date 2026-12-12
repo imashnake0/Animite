@@ -1,10 +1,12 @@
 query MediaQuery(
     $id: Int,
     $type: MediaType,
-    $perPage: Int
+    $perPage: Int,
+    $scoreFormat: ScoreFormat
 ) {
     media: Media(id: $id, type: $type) {
         id
+        type
         bannerImage
         coverImage {
             extraLarge
@@ -89,6 +91,25 @@ query MediaQuery(
                 mediaRecommendation {
                     ...MediaSmall
                 }
+            }
+        }
+
+        siteUrl
+
+        isFavourite
+        mediaListEntry {
+            status
+            progress
+            score(format: $scoreFormat)
+            startedAt {
+                year
+                month
+                day
+            }
+            completedAt {
+                year
+                month
+                day
             }
         }
     }

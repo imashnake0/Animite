@@ -10,6 +10,7 @@ import com.imashnake.animite.api.anilist.sanitize.media.Media
 import com.imashnake.animite.api.anilist.sanitize.media.MediaList
 import com.imashnake.animite.api.anilist.sanitize.media.Page
 import com.imashnake.animite.api.anilist.type.MediaType
+import com.imashnake.animite.api.anilist.type.ScoreFormat
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filter
@@ -110,7 +111,9 @@ class AnilistMediaRepository(
     fun fetchMedia(
         id: Int?,
         mediaType: MediaType,
+        useNetwork: Boolean,
         perPage: Int = 10,
+        scoreFormat: ScoreFormat,
         language: Media.Language = Media.Language.DEFAULT,
     ): Flow<Result<Media>> {
         return apolloClient.query(
@@ -120,10 +123,14 @@ class AnilistMediaRepository(
                 perPage = Optional.presentIfNotNull(perPage)
             )
         )
-        .fetchPolicy(FetchPolicy.CacheFirst)
+        .fetchPolicy(
+            fetchPolicy = if (useNetwork) {
+                FetchPolicy.NetworkFirst
+            } else FetchPolicy.CacheFirst
+        )
         .toFlow()
         .filter { it.exception == null }
-        .asResult { Media(it.media!!, language) }
+        .asResult { Media(it.media!!, scoreFormat, language) }
     }
 
     suspend fun fetchMediaGenres(isAdult: Boolean) = apolloClient
