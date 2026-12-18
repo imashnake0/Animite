@@ -8,7 +8,6 @@ import com.imashnake.animite.api.anilist.sanitize.media.Media
 import com.imashnake.animite.api.anilist.sanitize.media.Media.Language
 import com.imashnake.animite.api.anilist.sanitize.media.Media.Small.Type
 import com.imashnake.animite.api.anilist.sanitize.profile.User.TrackingStatus.Companion.sanitize
-import com.imashnake.animite.api.anilist.sanitize.profile.User.TrackingStatus.Companion.toTrackingStatus
 import com.imashnake.animite.api.anilist.type.MediaListStatus
 import com.imashnake.animite.api.anilist.type.MediaType
 import com.imashnake.animite.api.anilist.type.ScoreFormat
@@ -111,11 +110,7 @@ data class User(
                         score = it.score?.toFloat(),
                         scoreFormat = scoreFormat,
                         language = language,
-                        status = it.status.toTrackingStatus(
-                            type = it.media.mediaTracking.type?.name?.let { type ->
-                                Type.valueOf(type)
-                            } ?: Type.UNKNOWN
-                        )
+                        status = it.status
                     )
                 }.toImmutableList()
             )

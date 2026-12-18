@@ -93,7 +93,7 @@ fun AnimeScreen(
     }
     val insetAndNavigationPaddingValues = insetPaddingValues + navigationComponentPaddingValues
 
-    val lists by viewModel.lists.collectAsState()
+    val lists by viewModel.orderedLists.collectAsState()
 
     var isRefreshing by remember { mutableStateOf(false) }
     val pullToRefreshState = rememberPullToRefreshState()
@@ -232,19 +232,21 @@ private fun AnimeRow(
                 tag = null,
                 label = media.title,
                 onClick = { onItemClicked(media) },
-                modifier = Modifier.sharedBounds(
-                    sharedContentState = rememberSharedContentState(
-                        SharedContentKey(
-                            id = media.id,
-                            source = index.toString(),
-                            sharedComponents = Card to Page,
-                        )
+                modifier = Modifier
+                    .animateItem()
+                    .sharedBounds(
+                        sharedContentState = rememberSharedContentState(
+                            SharedContentKey(
+                                id = media.id,
+                                source = index.toString(),
+                                sharedComponents = Card to Page,
+                            )
+                        ),
+                        animatedVisibilityScope = animatedVisibilityScope,
+                        enter = fadeIn(tween(500)),
+                        exit = fadeOut(tween(500)),
+                        resizeMode = SharedTransitionScope.ResizeMode.RemeasureToBounds,
                     ),
-                    animatedVisibilityScope = animatedVisibilityScope,
-                    enter = fadeIn(tween(500)),
-                    exit = fadeOut(tween(500)),
-                    resizeMode = SharedTransitionScope.ResizeMode.RemeasureToBounds,
-                ),
                 imageModifier = Modifier.sharedBounds(
                     rememberSharedContentState(
                         SharedContentKey(

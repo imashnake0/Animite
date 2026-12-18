@@ -34,7 +34,7 @@ object AnilistApiModule {
 
     @Provides
     @Singleton
-    fun provideAnilistMediaRepository(client: ApolloClient): AnilistMediaRepository {
+    fun provideAnilistMediaRepository(@AuthorizedClient client: ApolloClient): AnilistMediaRepository {
         return AnilistMediaRepository(client)
     }
 

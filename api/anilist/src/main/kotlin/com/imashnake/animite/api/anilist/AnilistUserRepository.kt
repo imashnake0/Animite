@@ -18,8 +18,10 @@ import kotlinx.coroutines.flow.filter
  * Repository for anything user related. Including the [ViewerQuery.Viewer].
  *
  * @param apolloClient Client with the [`Authorization` header](https://anilist.gitbook.io/anilist-apiv2-docs/overview/oauth/implicit-grant#making-authenticated-requests).
- * @property fetchViewer Fetches the current user with an authorized [apolloClient].
- * @property fetchUserMediaList Fetches a chunked list of media associated with the user.
+ *
+ * [fetchViewer] Fetches the current user with an authorized [apolloClient].
+ *
+ * [fetchUserMediaList] Fetches a chunked list of media associated with the user.
  */
 class AnilistUserRepository(
     private val apolloClient: ApolloClient
