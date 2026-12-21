@@ -20,7 +20,7 @@ tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
 
-val detektMerge = tasks.register<ReportMergeTask>("detekt merge") {
+val detektMerge = tasks.register<ReportMergeTask>("detektMerge") {
     description = "Detekt Merge"
     output.set(rootProject.layout.buildDirectory.file("reports/detekt/merge.sarif"))
 }
