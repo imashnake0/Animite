@@ -183,7 +183,6 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
-import me.saket.telephoto.ExperimentalTelephotoApi
 import me.saket.telephoto.zoomable.coil3.ZoomableAsyncImage
 import kotlin.math.absoluteValue
 import kotlin.time.Clock
@@ -194,9 +193,7 @@ import kotlin.time.Duration.Companion.seconds
 private const val RECOMMENDATIONS = "Recommendations"
 private const val RELATIONS = "Relations"
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class,
-    ExperimentalTelephotoApi::class
-)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 @Suppress(
     "CognitiveComplexMethod",
@@ -914,7 +911,6 @@ fun MediaPage(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun BottomToolbar(
     isLoggedIn: Boolean,
@@ -1283,7 +1279,6 @@ private fun MediaInfo(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun MediaRankings(
     selectedTimeSpanIndex: Int,

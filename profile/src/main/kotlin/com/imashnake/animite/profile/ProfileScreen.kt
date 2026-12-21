@@ -544,7 +544,6 @@ private fun LogOutDialog(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun UserTabs(
     user: User,

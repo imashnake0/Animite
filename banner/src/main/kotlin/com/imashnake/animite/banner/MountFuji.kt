@@ -59,11 +59,9 @@ import com.imashnake.animite.core.ui.ext.horizontalOnly
 import com.imashnake.animite.core.ui.produceTimeContext
 import com.imashnake.animite.core.ui.rememberDefaultPaddings
 import kotlin.math.PI
-import kotlin.time.ExperimentalTime
 
 private const val PI_FLOAT = PI.toFloat()
 
-@OptIn(ExperimentalTime::class)
 @Composable
 fun MountFuji(
     header: String?,

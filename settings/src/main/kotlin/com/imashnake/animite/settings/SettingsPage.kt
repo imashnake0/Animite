@@ -43,8 +43,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.ButtonGroupDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
@@ -119,7 +117,6 @@ private const val SYSTEM_DAY_PART = "SYSTEM"
 private const val ANIMITE = "Animite"
 
 // TODO: What a hodgepodge, do something.
-@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsPage(
     versionName: String,
@@ -1023,10 +1020,6 @@ private fun Items(
     }
 }
 
-@OptIn(
-    ExperimentalMaterial3ExpressiveApi::class,
-    ExperimentalMaterial3Api::class
-)
 @Composable
 private fun HorizontalItem(
     item: Pair<Int, Item>,
@@ -1081,7 +1074,6 @@ private fun HorizontalItem(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun VerticalItem(
     item: Pair<Int, Item>,
@@ -1134,7 +1126,6 @@ private fun VerticalItem(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun AboutItem(
     isDarkMode: Boolean,
@@ -1292,7 +1283,6 @@ private fun AboutItem(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun PrivacyPolicyItem(
     isDarkMode: Boolean,
@@ -1347,7 +1337,6 @@ private fun PrivacyPolicyItem(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Preview(
     showBackground = true,
     backgroundColor = 0xFFE0E4ED

@@ -19,7 +19,6 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -159,7 +158,6 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MainScreen(
     deviceScreenCornerRadius: Int,
@@ -174,11 +172,9 @@ fun MainScreen(
 
     val currentBackStackEntry by navController.currentBackStackEntryAsState()
     val isNavBarVisible = rememberSaveable(currentBackStackEntry) {
-        if (currentBackStackEntry != null) {
-            NavigationBarPaths.entries.any {
-                it.matchesDestination(currentBackStackEntry!!)
-            }
-        } else false
+        currentBackStackEntry != null && NavigationBarPaths.entries.any {
+            it.matchesDestination(currentBackStackEntry!!)
+        }
     }
 
     var zoomableMediaImage by rememberSaveable { mutableStateOf<String?>(null) }
