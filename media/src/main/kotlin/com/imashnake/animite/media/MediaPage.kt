@@ -147,6 +147,7 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.imashnake.animite.api.anilist.sanitize.media.Media
 import com.imashnake.animite.api.anilist.sanitize.media.Media.Season
+import com.imashnake.animite.api.anilist.sanitize.profile.User
 import com.imashnake.animite.banner.BannerLayout
 import com.imashnake.animite.core.resource.Resource
 import com.imashnake.animite.core.ui.Constants
@@ -654,6 +655,7 @@ fun MediaPage(
                                     .renderInSharedTransitionScopeOverlay(zIndexInOverlay = 1f)
                             ) {
                                 BottomToolbar(
+                                    status = media.tracking.status,
                                     isLoggedIn = isLoggedIn,
                                     onBack = onBack,
                                     onShare = {
@@ -913,6 +915,7 @@ fun MediaPage(
 
 @Composable
 private fun BottomToolbar(
+    status: User.TrackingStatus,
     isLoggedIn: Boolean,
     onBack: () -> Unit,
     onShare: () -> Unit,
@@ -972,7 +975,11 @@ private fun BottomToolbar(
                 enabled = isLoggedIn
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.Add,
+                    imageVector = if (status == User.TrackingStatus.UNKNOWN) {
+                        Icons.Rounded.Add
+                    } else {
+                        ImageVector.vectorResource(status.res)
+                    },
                     tint = LocalContentColor.current,
                 )
             }

@@ -237,18 +237,19 @@ data class User(
 
         PLANNING,
 
-        CUSTOM_OR_UNKNOWN;
+        CUSTOM,
+        UNKNOWN;
 
         companion object {
             fun safeValueOf(rawValue: String?): TrackingStatus = try {
                 TrackingStatus.valueOf(rawValue?.uppercase().toString())
             } catch (e: IllegalArgumentException) {
                 Log.e(EXCEPTION_TAG, "safeValueOf: $e; Format $rawValue not found.")
-                CUSTOM_OR_UNKNOWN
+                UNKNOWN
             }
 
-            fun animeStatuses() = TrackingStatus.entries - setOf(READING, REREADING, PLAN_TO_READ, PLANNING, CUSTOM_OR_UNKNOWN)
-            fun mangaStatuses() = TrackingStatus.entries - setOf(WATCHING, REWATCHING, PLAN_TO_WATCH, PLANNING, CUSTOM_OR_UNKNOWN)
+            fun animeStatuses() = TrackingStatus.entries - setOf(READING, REREADING, PLAN_TO_READ, PLANNING, CUSTOM, UNKNOWN)
+            fun mangaStatuses() = TrackingStatus.entries - setOf(WATCHING, REWATCHING, PLAN_TO_WATCH, PLANNING, CUSTOM, UNKNOWN)
 
             fun String?.sanitize() = safeValueOf(this)
 
@@ -263,7 +264,7 @@ data class User(
                 DROPPED -> MediaListStatus.DROPPED
                 REWATCHING,
                 REREADING -> MediaListStatus.REPEATING
-                CUSTOM_OR_UNKNOWN -> MediaListStatus.UNKNOWN__
+                CUSTOM, UNKNOWN -> MediaListStatus.UNKNOWN__
             }
 
             fun MediaListStatus?.toTrackingStatus(type: Type) = when (this) {
@@ -273,7 +274,8 @@ data class User(
                 MediaListStatus.DROPPED -> DROPPED
                 MediaListStatus.PAUSED -> PAUSED
                 MediaListStatus.REPEATING -> if (type == Type.ANIME) REWATCHING else REREADING
-                else -> CUSTOM_OR_UNKNOWN
+                null -> UNKNOWN
+                else -> CUSTOM
             }
         }
     }

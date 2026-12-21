@@ -170,7 +170,8 @@ val TrackingStatus.res get() = when(this) {
 
     TrackingStatus.PLANNING -> R.drawable.not_yet_released
 
-    TrackingStatus.CUSTOM_OR_UNKNOWN -> R.drawable.custom_list
+    TrackingStatus.CUSTOM,
+    TrackingStatus.UNKNOWN -> R.drawable.custom_list
 }
 
 val TrackingStatus.title get() = when(this) {
@@ -186,5 +187,6 @@ val TrackingStatus.title get() = when(this) {
     TrackingStatus.PLAN_TO_READ -> R.string.plan_to_read
 
     TrackingStatus.PLANNING,
-    TrackingStatus.CUSTOM_OR_UNKNOWN -> R.string.unknown
+    TrackingStatus.CUSTOM,
+    TrackingStatus.UNKNOWN -> R.string.unknown
 }
