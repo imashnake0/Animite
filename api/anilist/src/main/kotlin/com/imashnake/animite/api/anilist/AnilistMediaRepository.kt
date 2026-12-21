@@ -4,12 +4,14 @@ import com.apollographql.apollo.ApolloClient
 import com.apollographql.apollo.api.Optional
 import com.apollographql.cache.normalized.FetchPolicy
 import com.apollographql.cache.normalized.fetchPolicy
+import com.apollographql.cache.normalized.watch
 import com.imashnake.animite.api.anilist.sanitize.explore.FilterStrategy
 import com.imashnake.animite.api.anilist.sanitize.media.Info
 import com.imashnake.animite.api.anilist.sanitize.media.Media
 import com.imashnake.animite.api.anilist.sanitize.media.MediaList
 import com.imashnake.animite.api.anilist.sanitize.media.Page
 import com.imashnake.animite.api.anilist.type.MediaType
+import com.imashnake.animite.api.anilist.type.ScoreFormat
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filter
@@ -110,7 +112,9 @@ class AnilistMediaRepository(
     fun fetchMedia(
         id: Int?,
         mediaType: MediaType,
+        useNetwork: Boolean,
         perPage: Int = 10,
+        scoreFormat: ScoreFormat,
         language: Media.Language = Media.Language.DEFAULT,
     ): Flow<Result<Media>> {
         return apolloClient.query(
@@ -120,10 +124,14 @@ class AnilistMediaRepository(
                 perPage = Optional.presentIfNotNull(perPage)
             )
         )
-        .fetchPolicy(FetchPolicy.CacheFirst)
-        .toFlow()
+        .fetchPolicy(
+            fetchPolicy = if (useNetwork) {
+                FetchPolicy.NetworkFirst
+            } else FetchPolicy.CacheFirst
+        )
+        .watch()
         .filter { it.exception == null }
-        .asResult { Media(it.media!!, language) }
+        .asResult { Media(it.media!!, scoreFormat, language) }
     }
 
     suspend fun fetchMediaGenres(isAdult: Boolean) = apolloClient

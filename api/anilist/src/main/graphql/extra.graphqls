@@ -1,0 +1,3 @@
+extend schema @link(url: "https://specs.apollo.dev/cache/v0.4", import: ["@typePolicy"])
+
+extend type Media @typePolicy(keyFields: "id")

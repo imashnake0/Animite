@@ -42,6 +42,8 @@ apollo {
 
         plugin("${libs.plugins.apollo.cache.get().pluginId}:${libs.versions.apolloCache.get()}")
         pluginArgument("com.apollographql.cache.packageName", packageName.get())
+
+        generateFragmentImplementations.set(true)
     }
 }
 

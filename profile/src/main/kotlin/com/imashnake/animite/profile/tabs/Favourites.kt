@@ -102,17 +102,19 @@ private fun UserFavouriteLists(
                                         )
                                     )
                                 },
-                                modifier = Modifier.sharedBounds(
-                                    rememberSharedContentState(
-                                        SharedContentKey(
-                                            id = item.id,
-                                            source = namedList.name,
-                                            sharedComponents = Card to Page,
-                                        )
+                                modifier = Modifier
+                                    .animateItem()
+                                    .sharedBounds(
+                                        rememberSharedContentState(
+                                            SharedContentKey(
+                                                id = item.id,
+                                                source = namedList.name,
+                                                sharedComponents = Card to Page,
+                                            )
+                                        ),
+                                        animatedVisibilityScope,
+                                        resizeMode = SharedTransitionScope.ResizeMode.RemeasureToBounds,
                                     ),
-                                    animatedVisibilityScope,
-                                    resizeMode = SharedTransitionScope.ResizeMode.RemeasureToBounds,
-                                ),
                                 imageModifier = Modifier.sharedBounds(
                                     rememberSharedContentState(
                                         SharedContentKey(

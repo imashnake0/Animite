@@ -3,7 +3,12 @@ package com.imashnake.animite.api.anilist
 import com.apollographql.apollo.ApolloClient
 import com.apollographql.apollo.api.Optional
 import com.apollographql.cache.normalized.FetchPolicy
+import com.apollographql.cache.normalized.api.CacheKey
+import com.apollographql.cache.normalized.apolloStore
 import com.apollographql.cache.normalized.fetchPolicy
+import com.apollographql.cache.normalized.writeToCacheAsynchronously
+import com.imashnake.animite.api.anilist.fragment.MediaFavourite
+import com.imashnake.animite.api.anilist.fragment.MediaFavouriteImpl
 import com.imashnake.animite.api.anilist.sanitize.media.Media
 import com.imashnake.animite.api.anilist.sanitize.profile.User
 import com.imashnake.animite.api.anilist.sanitize.profile.User.TrackingStatus.Companion.pollute
@@ -18,8 +23,10 @@ import kotlinx.coroutines.flow.filter
  * Repository for anything user related. Including the [ViewerQuery.Viewer].
  *
  * @param apolloClient Client with the [`Authorization` header](https://anilist.gitbook.io/anilist-apiv2-docs/overview/oauth/implicit-grant#making-authenticated-requests).
- * @property fetchViewer Fetches the current user with an authorized [apolloClient].
- * @property fetchUserMediaList Fetches a chunked list of media associated with the user.
+ *
+ * [fetchViewer] Fetches the current user with an authorized [apolloClient].
+ *
+ * [fetchUserMediaList] Fetches a chunked list of media associated with the user.
  */
 class AnilistUserRepository(
     private val apolloClient: ApolloClient
@@ -63,6 +70,26 @@ class AnilistUserRepository(
         .toFlow()
         .filter { it.exception == null }
         .asResult { User.MediaCollection(it, type, language, scoreFormat, mediaListOrder) }
+    }
+
+    suspend fun toggleFavouriteInCache(
+        id: Int?,
+        isFavourite: Boolean,
+    ) {
+        val id = id ?: return
+        with(apolloClient.apolloStore) {
+            publish(
+                writeFragment(
+                    MediaFavouriteImpl(),
+                    CacheKey("Media", id.toString()),
+                    MediaFavourite(
+                        __typename = "Media",
+                        id = id,
+                        isFavourite = isFavourite
+                    ),
+                )
+            )
+        }
     }
 
     fun toggleFavourite(type: Media.Small.Type, id: Int?) = apolloClient
