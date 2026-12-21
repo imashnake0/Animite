@@ -31,7 +31,7 @@ dependencyResolutionManagement {
 }
 
 plugins {
-    id("com.android.settings") version "9.4.0"
+    id("com.android.settings") version "9.5.3"
 }
 
 rootProject.name = "Animite"
@@ -56,7 +56,9 @@ include(
 
 android {
     buildToolsVersion = "37.0.0"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
     targetSdk = 37
     minSdk = 29
 }

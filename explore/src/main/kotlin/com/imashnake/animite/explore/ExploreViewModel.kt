@@ -39,7 +39,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import javax.inject.Inject
 import kotlin.time.Clock
@@ -390,7 +390,7 @@ class ExploreViewModel @Inject constructor(
 
     private fun getYears(): IntRange {
         val now = Clock.System.now()
-        val timeZone = TimeZone.currentSystemDefault()
+        val timeZone = TimeZoneContext.System.currentTimeZone()
         val currentYear = now.toLocalDateTime(timeZone).year
         return EARLIEST_YEAR..currentYear + 1
     }

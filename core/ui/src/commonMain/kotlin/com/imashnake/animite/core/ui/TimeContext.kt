@@ -9,6 +9,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
@@ -34,7 +35,7 @@ data class TimeContext(
          */
         fun calculateFromNow(
             clock: Clock = Clock.System,
-            timeZone: TimeZone = TimeZone.currentSystemDefault()
+            timeZone: TimeZone = TimeZoneContext.System.currentTimeZone()
         ): TimeContext {
             val now = clock.now().toLocalDateTime(timeZone)
             return calculateFromTime(now.time)
@@ -75,11 +76,11 @@ val LocalTimeContext = compositionLocalOf {
  */
 @Composable
 fun produceTimeContext(): State<TimeContext> = produceState(
-    TimeContext.calculateFromNow(Clock.System, TimeZone.currentSystemDefault())
+    TimeContext.calculateFromNow(Clock.System, TimeZoneContext.System.currentTimeZone())
 ) {
     while (this.coroutineContext.isActive) {
         delay(1.minutes)
-        value = TimeContext.calculateFromNow(Clock.System, TimeZone.currentSystemDefault())
+        value = TimeContext.calculateFromNow(Clock.System, TimeZoneContext.System.currentTimeZone())
     }
 }
 

@@ -30,7 +30,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.StringResource
 import javax.inject.Inject
@@ -47,7 +47,7 @@ class AnimeViewModel @Inject constructor(
 
     private val now = savedStateHandle.getStateFlow(
         key = NOW,
-        initialValue = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
+        initialValue = Clock.System.now().toLocalDateTime(TimeZoneContext.System.currentTimeZone())
     )
     private val refreshTrigger = MutableSharedFlow<Unit>()
 

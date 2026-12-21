@@ -33,7 +33,7 @@ import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.format.MonthNames
 import java.util.Locale
@@ -140,7 +140,7 @@ data class Media(
                 year = year ?: return null,
                 month = month ?: return null,
                 day = day ?: return null
-            ).atStartOfDayIn(TimeZone.currentSystemDefault()).toEpochMilliseconds()
+            ).atStartOfDayIn(TimeZoneContext.System.currentTimeZone()).toEpochMilliseconds()
         }
 
         private fun getNextAiring(nextAiringEpisode: AnimeInfo.NextAiringEpisode?): NextAiring? {

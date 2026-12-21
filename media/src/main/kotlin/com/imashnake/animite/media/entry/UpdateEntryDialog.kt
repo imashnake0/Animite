@@ -123,7 +123,7 @@ import com.imashnake.animite.core.ui.ext.crossfadeModel
 import com.imashnake.animite.media.R
 import com.imashnake.animite.media.ext.res
 import com.imashnake.animite.media.ext.title
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
 import me.saket.cascade.CascadeDropdownMenu
@@ -136,7 +136,6 @@ private const val HALF_DAY_MILLIS = 86400000L
 // TODO: This padding cannot be removed.
 private val DropdownMenuItemHorizontalPadding = 12.dp
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun UpdateEntryDialog(
     item: Media.Tracking,
@@ -449,7 +448,7 @@ fun UpdateEntryDialog(
                 val localDate = epochMillis?.let {
                     Instant
                         .fromEpochMilliseconds(it + HALF_DAY_MILLIS)
-                        .toLocalDateTime(TimeZone.currentSystemDefault())
+                        .toLocalDateTime(TimeZoneContext.System.currentTimeZone())
                         .date
                 }
                 currentStartedAtDate = currentStartedAtDate?.copy(
@@ -472,7 +471,7 @@ fun UpdateEntryDialog(
                 val localDate = epochMillis?.let {
                     Instant
                         .fromEpochMilliseconds(it + HALF_DAY_MILLIS)
-                        .toLocalDateTime(TimeZone.currentSystemDefault())
+                        .toLocalDateTime(TimeZoneContext.System.currentTimeZone())
                         .date
                 }
                 currentCompletedAtDate = currentCompletedAtDate?.copy(
