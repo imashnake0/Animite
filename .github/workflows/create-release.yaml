@@ -9,6 +9,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    environment: Animite
     steps:
       - uses: actions/checkout@v7
 
