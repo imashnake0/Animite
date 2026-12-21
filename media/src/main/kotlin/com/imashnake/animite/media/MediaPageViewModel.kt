@@ -98,6 +98,7 @@ class MediaPageViewModel @Inject constructor(
         initialValue = Resource.loading()
     )
 
+    // TODO: Figure out how cache is updated here.
     fun updateMediaListEntry(params: EntryUpdateParams) = viewModelScope.launch(Dispatchers.IO) {
         userRepository.updateMediaListEntry(params = params).collect {
             Log.d("UpdatedMediaListEntry", "updateMediaListEntry: id: ${it.getOrNull()?.mediaId}")
@@ -105,11 +106,11 @@ class MediaPageViewModel @Inject constructor(
         refresh()
     }
 
-    fun toggleFavourite(type: Media.Small.Type, id: Int) = viewModelScope.launch(Dispatchers.IO) {
+    fun toggleFavourite(type: Media.Small.Type, id: Int, isFavourite: Boolean) = viewModelScope.launch(Dispatchers.IO) {
         userRepository.toggleFavourite(type = type, id = id).collect {
             Log.d("FavouritedMedia", "toggleFavourite: id: $id")
         }
-        refresh()
+        userRepository.toggleFavouriteInCache(id, isFavourite)
     }
 
     fun refresh() = viewModelScope.launch(Dispatchers.IO) {

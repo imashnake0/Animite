@@ -4,6 +4,7 @@ import com.apollographql.apollo.ApolloClient
 import com.apollographql.apollo.api.Optional
 import com.apollographql.cache.normalized.FetchPolicy
 import com.apollographql.cache.normalized.fetchPolicy
+import com.apollographql.cache.normalized.watch
 import com.imashnake.animite.api.anilist.sanitize.explore.FilterStrategy
 import com.imashnake.animite.api.anilist.sanitize.media.Info
 import com.imashnake.animite.api.anilist.sanitize.media.Media
@@ -128,7 +129,7 @@ class AnilistMediaRepository(
                 FetchPolicy.NetworkFirst
             } else FetchPolicy.CacheFirst
         )
-        .toFlow()
+        .watch()
         .filter { it.exception == null }
         .asResult { Media(it.media!!, scoreFormat, language) }
     }

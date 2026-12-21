@@ -649,7 +649,7 @@ fun MediaPage(
                                 isFavourite = isFavourite,
                                 onFavourite = {
                                     isFavourite = !isFavourite
-                                    viewModel.toggleFavourite(media.tracking.type, media.id)
+                                    viewModel.toggleFavourite(media.tracking.type, media.id, isFavourite)
                                 },
                                 modifier = Modifier.navigationBarsPadding()
                             )
@@ -662,7 +662,7 @@ fun MediaPage(
                                 isFavourite = isFavourite,
                                 setIsFavourite = { isFavourite = it },
                                 favouriteEntry = {
-                                    viewModel.toggleFavourite(media.tracking.type, media.id)
+                                    viewModel.toggleFavourite(media.tracking.type, media.id, isFavourite)
                                 },
                                 onDismissRequest = { isUpdateEntryDialogVisible = false },
                                 useExpressiveProgressIndicator = true,
