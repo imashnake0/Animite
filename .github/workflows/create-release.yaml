@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: 'zulu'
-          java-version: 21
+          java-version: 25
 
       - name: Validate Gradle wrapper
         uses: gradle/actions/wrapper-validation@v6
