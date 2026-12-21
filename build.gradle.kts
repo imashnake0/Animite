@@ -27,6 +27,7 @@ val detektMerge = tasks.register<ReportMergeTask>("detektMerge") {
 
 subprojects {
     tasks.withType<Detekt>().configureEach {
+        jvmTarget = "22"
         finalizedBy(detektMerge)
     }
 
