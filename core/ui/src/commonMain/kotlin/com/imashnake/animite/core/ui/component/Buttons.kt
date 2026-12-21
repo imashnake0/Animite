@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.imashnake.animite.core.ui.LocalPaddings
+import com.imashnake.animite.core.ui.ext.copy
 
 @Composable
 fun ConfirmButton(
@@ -25,6 +26,7 @@ fun ConfirmButton(
     Button(
         onClick = onClick,
         modifier = modifier,
+        contentPadding = ButtonDefaults.ContentPadding.copy(start = 16.dp, end = 16.dp)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -54,6 +56,7 @@ fun RejectButton(
             contentColor = MaterialTheme.colorScheme.onErrorContainer,
         ),
         modifier = modifier,
+        contentPadding = ButtonDefaults.ContentPadding.copy(start = 16.dp, end = 16.dp)
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,

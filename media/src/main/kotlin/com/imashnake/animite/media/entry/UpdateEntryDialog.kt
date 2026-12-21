@@ -164,7 +164,7 @@ fun UpdateEntryDialog(
 
     Dialog(onDismissRequest = onDismissRequest) {
         Card(
-            shape = RoundedCornerShape(18.dp + LocalPaddings.current.large),
+            shape = RoundedCornerShape(18.dp + LocalPaddings.current.medium),
             modifier = modifier.fillMaxWidth()
         ) {
             Header(
@@ -193,8 +193,8 @@ fun UpdateEntryDialog(
                     modifier = Modifier
                         .verticalScroll(rememberScrollState())
                         .padding(
-                            horizontal = LocalPaddings.current.large,
-                            vertical = LocalPaddings.current.large
+                            horizontal = LocalPaddings.current.medium,
+                            vertical = LocalPaddings.current.medium
                         )
                 ) {
                     Section(title = stringResource(R.string.status)) {
@@ -374,7 +374,7 @@ fun UpdateEntryDialog(
                                 )
                             }
                         }
-                        Spacer(Modifier.size(LocalPaddings.current.small))
+                        Spacer(Modifier.size(LocalPaddings.current.tiny))
                         RejectButton(
                             imageVector = Icons.Rounded.Close,
                             text = stringResource(R.string.close),
@@ -601,8 +601,8 @@ private fun Header(
             modifier = Modifier
                 .align(Alignment.BottomStart)
                 .padding(
-                    top = LocalPaddings.current.large,
-                    start = LocalPaddings.current.large
+                    top = LocalPaddings.current.medium,
+                    start = LocalPaddings.current.medium
                 )
         )
     }
@@ -959,7 +959,7 @@ private fun DateChip(
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(LocalPaddings.current.small),
-            modifier = modifier.width(IntrinsicSize.Max)
+            modifier = Modifier.width(IntrinsicSize.Max)
         ) {
             Icon(
                 imageVector = icon,
@@ -974,7 +974,6 @@ private fun DateChip(
                         text = stringResource(R.string.add_date),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.labelLarge.copy(baselineShift = null),
-                        maxLines = 1,
                         modifier = Modifier.graphicsLayer { alpha = 0.5f }
                     )
                 } else {
@@ -984,7 +983,6 @@ private fun DateChip(
                         text = "$it  ",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.labelLarge.copy(baselineShift = null),
-                        maxLines = 1,
                     )
                 }
             }
