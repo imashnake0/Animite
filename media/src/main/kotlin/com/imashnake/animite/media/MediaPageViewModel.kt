@@ -103,7 +103,7 @@ class MediaPageViewModel @Inject constructor(
         userRepository.updateMediaListEntry(params = params).collect {
             Log.d("UpdatedMediaListEntry", "updateMediaListEntry: id: ${it.getOrNull()?.mediaId}")
         }
-        refresh()
+        refresh {}
     }
 
     fun toggleFavourite(type: Media.Small.Type, id: Int, isFavourite: Boolean) = viewModelScope.launch(Dispatchers.IO) {
@@ -113,11 +113,13 @@ class MediaPageViewModel @Inject constructor(
         userRepository.toggleFavouriteInCache(id, isFavourite)
     }
 
-    fun refresh() = viewModelScope.launch(Dispatchers.IO) {
+    fun refresh(setIsRefreshing: (Boolean) -> Unit) = viewModelScope.launch(Dispatchers.IO) {
+        setIsRefreshing(true)
         useNetwork = true
         refreshTrigger.emit(Unit)
-        delay(250.milliseconds)
+        delay(1500.milliseconds)
         useNetwork = false
+        setIsRefreshing(false)
     }
 
     fun requestDownloadImage(imageUrl: String): DownloadManager.Request =

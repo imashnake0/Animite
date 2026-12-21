@@ -88,6 +88,8 @@ import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.carousel.HorizontalMultiBrowseCarousel
 import androidx.compose.material3.carousel.rememberCarouselState
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
@@ -273,565 +275,489 @@ fun MediaPage(
             setSearchFabColor(primary)
         }
 
-        TranslucentStatusBarLayout(
-            scrollState = scrollState,
-            modifier = Modifier.background(MaterialTheme.colorScheme.background)
+        var isRefreshing by remember { mutableStateOf(false) }
+        val pullToRefreshState = rememberPullToRefreshState()
+
+        PullToRefreshBox(
+            isRefreshing = isRefreshing,
+            onRefresh = { viewModel.refresh { isRefreshing = it } },
+            state = pullToRefreshState,
         ) {
-            with(sharedTransitionScope) {
-                Box(
-                    Modifier
-                        .sharedBounds(
-                            rememberSharedContentState(
-                                SharedContentKey(
-                                    id = id,
-                                    source = source,
-                                    sharedComponents = Card to Page,
-                                )
-                            ),
-                            animatedVisibilityScope,
-                            resizeMode = SharedTransitionScope.ResizeMode.RemeasureToBounds,
-                            clipInOverlayDuringTransition = OverlayClip(
-                                RoundedCornerShape(deviceScreenCornerRadiusDp)
-                            ),
-                        )
-                        .clip(RoundedCornerShape(deviceScreenCornerRadiusDp))
-                        .fillMaxSize()
-                        .verticalScroll(scrollState)
-                ) {
-                    Crossfade(media) { resource ->
-                        when(resource) {
-                            is Resource.Success -> {
-                                BannerLayout(
-                                    banner = { bannerModifier ->
-                                        media.data?.let { media ->
-                                            MediaBanner(
-                                                imageUrl = media.bannerImage,
-                                                color = Color(media.color.toColorInt()).copy(alpha = 0.5f),
-                                                modifier = bannerModifier
-                                                    .skipToLookaheadSize()
-                                                    .bannerParallax(scrollState)
-                                                    .clickable {
-                                                        setZoomableMediaImage(media.bannerImage)
-                                                    }
-                                            )
-                                        }
-                                    },
-                                    content = {
-                                        media.data?.let { media ->
-                                            MediaDetails(
-                                                title = media.title,
-                                                otherTitles = media.otherTitles,
-                                                nextAiring = media.nextAiring,
-                                                description = media.description,
-                                                textModifier = Modifier.skipToLookaheadSize(),
-                                                isSheetOpen = showDetailsSheet,
-                                                onClick = { showDetailsSheet = true },
-                                                modifier = Modifier
-                                                    .skipToLookaheadSize()
-                                                    .padding(horizontal = LocalPaddings.current.large / 2)
-                                                    .padding(start = dimensionResource(R.dimen.media_card_width) + LocalPaddings.current.large)
-                                                    .padding(horizontalInsets)
-                                                    .height(dimensionResource(R.dimen.media_details_height) + LocalPaddings.current.medium / 2),
-                                            )
-
-                                            if (media.info.isNotEmpty()) {
-                                                MediaInfo(
-                                                    info = media.info,
-                                                    contentPadding = PaddingValues(
-                                                        horizontal = LocalPaddings.current.large
-                                                    ) + horizontalInsets,
-                                                )
-                                            }
-
-                                            if (media.rankings.isNotEmpty()) {
-                                                MediaRankings(
-                                                    selectedTimeSpanIndex = selectedTimeSpanIndex,
-                                                    onCheckedChange = {
-                                                        selectedTimeSpanIndex = it
-                                                        haptic.performHapticFeedback(
-                                                            HapticFeedbackType.SegmentTick
-                                                        )
-                                                    },
-                                                    rankings = media.rankings,
-                                                    year = media.year,
-                                                    season = media.season,
-                                                    modifier = Modifier
-                                                        .skipToLookaheadSize()
-                                                        .fillMaxWidth()
-                                                        .padding(horizontal = LocalPaddings.current.large)
-                                                        .padding(horizontalInsets)
-                                                )
-                                            }
-
-                                            if (media.genres.isNotEmpty()) {
-                                                MediaGenres(
-                                                    genres = media.genres,
-                                                    onGenreClick = {
-                                                        onNavigateToExplore(ExploreRoute(genre = it))
-                                                    },
-                                                    contentPadding = PaddingValues(
-                                                        horizontal = LocalPaddings.current.large
-                                                    ) + horizontalInsets,
-                                                    modifier = Modifier.skipToLookaheadSize()
-                                                )
-                                            }
-
-                                            if (media.characters.isNotEmpty()) {
-                                                MediaCredits(
-                                                    title = stringResource(R.string.characters),
-                                                    credits = media.characters,
-                                                    onCreditClick = { index, _ ->
-                                                        coroutineScope.launch {
-                                                            creditPagerState.scrollToPage(index)
-                                                        }
-                                                        showCharacterSheet = true
-                                                    },
-                                                    contentPadding = PaddingValues(
-                                                        horizontal = LocalPaddings.current.large
-                                                    ) + horizontalInsets,
-                                                )
-                                            }
-
-                                            if (media.staff.isNotEmpty()) {
-                                                MediaCredits(
-                                                    title = stringResource(R.string.staff),
-                                                    credits = media.staff,
-                                                    onCreditClick = { index, _ ->
-                                                        coroutineScope.launch {
-                                                            creditPagerState.scrollToPage(index)
-                                                        }
-                                                        showStaffSheet = true
-                                                    },
-                                                    tagMinLines = 2,
-                                                    contentPadding = PaddingValues(
-                                                        horizontal = LocalPaddings.current.large
-                                                    ) + horizontalInsets,
-                                                )
-                                            }
-
-                                            if (media.trailer != null || media.streamingEpisodes.isNotEmpty()) {
-                                                MediaWatch(
-                                                    trailer = media.trailer,
-                                                    streamingEpisodes = media.streamingEpisodes,
-                                                    modifier = Modifier
-                                                        .skipToLookaheadSize()
-                                                        .padding(horizontal = LocalPaddings.current.large)
-                                                        .padding(horizontalInsets)
-                                                )
-                                            }
-
-                                            if (media.relations.isNotEmpty()) {
-                                                MediaRelations(
-                                                    relations = media.relations,
-                                                    onItemClicked = {
-                                                        onNavigateToMediaItem(
-                                                            MediaPage(
-                                                                id = it.id,
-                                                                source = RELATIONS,
-                                                                mediaType = it.type.name,
-                                                            )
-                                                        )
-                                                    },
-                                                    contentPadding = PaddingValues(
-                                                        horizontal = LocalPaddings.current.large
-                                                    ) + horizontalInsets,
-                                                )
-                                            }
-
-                                            if (media.recommendations.isNotEmpty()) {
-                                                MediaRecommendations(
-                                                    recommendations = media.recommendations,
-                                                    onItemClicked = {
-                                                        onNavigateToMediaItem(
-                                                            MediaPage(
-                                                                id = it.id,
-                                                                source = RECOMMENDATIONS,
-                                                                mediaType = it.type.name,
-                                                            )
-                                                        )
-                                                    },
-                                                    contentPadding = PaddingValues(
-                                                        horizontal = LocalPaddings.current.large
-                                                    ) + horizontalInsets,
-                                                )
-                                            }
-                                        }
-                                    },
-                                    contentPadding = PaddingValues(
-                                        top = LocalPaddings.current.medium / 2,
-                                        bottom = LocalPaddings.current.large +
-                                                insetPaddingValues.calculateBottomPadding()
-                                    )
-                                )
-                            }
-
-                            is Resource.Loading -> {
-                                BannerLayout(
-                                    banner = { bannerModifier ->
-                                        Box(bannerModifier.background(
-                                            MaterialTheme.colorScheme.onBackground.copy(alpha = 0.035f))
-                                        )
-                                    },
-                                    content = {
-                                        LoadingBannerLayoutContent(
-                                            horizontalInsets = horizontalInsets,
-                                            modifier = Modifier.skipToLookaheadSize()
-                                        )
-                                    },
-                                    contentPadding = PaddingValues(
-                                        top = LocalPaddings.current.medium / 2,
-                                        bottom = LocalPaddings.current.large +
-                                                insetPaddingValues.calculateBottomPadding()
-                                    )
-                                )
-                            }
-
-                            // TODO: Error state.
-                            is Resource.Error -> {}
-                        }
-                    }
-
-                    val offset by animateDpAsState(
-                        targetValue = if (isAtTop)
-                            0.dp
-                        else
-                            dimensionResource(R.dimen.media_image_height) - dimensionResource(R.dimen.media_details_height),
-                        animationSpec = tween(durationMillis = 750),
-                        label = "media_card_height"
-                    )
-
+            TranslucentStatusBarLayout(
+                scrollState = scrollState,
+                modifier = Modifier.background(MaterialTheme.colorScheme.background)
+            ) {
+                with(sharedTransitionScope) {
                     Box(
-                        modifier = Modifier
-                            .statusBarsPadding()
-                            .padding(
-                                top = dimensionResource(R.dimen.media_details_height)
-                                        + LocalPaddings.current.medium
-                                        + 168.dp
-                                        - dimensionResource(R.dimen.media_image_height)
-                                        - insetPaddingValues.calculateTopPadding()
-                                        + offset,
-                                start = LocalPaddings.current.large,
-                            )
-                            .padding(horizontalInsets)
-                            .height(dimensionResource(R.dimen.media_image_height) - offset)
-                    ) {
-                        MediaCard(
-                            image = media.data?.coverImage,
-                            tag = null,
-                            label = null,
-                            onClick = {
-                                if (!isTransitionActive) {
-                                    setZoomableMediaImage(media.data?.coverImage)
-                                }
-                            },
-                            modifier = Modifier.sharedBounds(
+                        Modifier
+                            .sharedBounds(
                                 rememberSharedContentState(
                                     SharedContentKey(
                                         id = id,
                                         source = source,
-                                        sharedComponents = Image to Image,
+                                        sharedComponents = Card to Page,
                                     )
                                 ),
                                 animatedVisibilityScope,
-                                resizeMode = SharedTransitionScope.ResizeMode.RemeasureToBounds
+                                resizeMode = SharedTransitionScope.ResizeMode.RemeasureToBounds,
+                                clipInOverlayDuringTransition = OverlayClip(
+                                    RoundedCornerShape(deviceScreenCornerRadiusDp)
+                                ),
                             )
-                        )
-                    }
-                }
+                            .clip(RoundedCornerShape(deviceScreenCornerRadiusDp))
+                            .fillMaxSize()
+                            .verticalScroll(scrollState)
+                    ) {
+                        Crossfade(media) { resource ->
+                            when (resource) {
+                                is Resource.Success -> {
+                                    BannerLayout(
+                                        banner = { bannerModifier ->
+                                            media.data?.let { media ->
+                                                MediaBanner(
+                                                    imageUrl = media.bannerImage,
+                                                    color = Color(media.color.toColorInt()).copy(
+                                                        alpha = 0.5f
+                                                    ),
+                                                    modifier = bannerModifier
+                                                        .skipToLookaheadSize()
+                                                        .bannerParallax(scrollState)
+                                                        .clickable {
+                                                            setZoomableMediaImage(media.bannerImage)
+                                                        }
+                                                )
+                                            }
+                                        },
+                                        content = {
+                                            media.data?.let { media ->
+                                                MediaDetails(
+                                                    title = media.title,
+                                                    otherTitles = media.otherTitles,
+                                                    nextAiring = media.nextAiring,
+                                                    description = media.description,
+                                                    textModifier = Modifier.skipToLookaheadSize(),
+                                                    isSheetOpen = showDetailsSheet,
+                                                    onClick = { showDetailsSheet = true },
+                                                    modifier = Modifier
+                                                        .skipToLookaheadSize()
+                                                        .padding(horizontal = LocalPaddings.current.large / 2)
+                                                        .padding(start = dimensionResource(R.dimen.media_card_width) + LocalPaddings.current.large)
+                                                        .padding(horizontalInsets)
+                                                        .height(dimensionResource(R.dimen.media_details_height) + LocalPaddings.current.medium / 2),
+                                                )
 
-                AnimatedVisibility(
-                    visible = zoomableMediaImage != null,
-                    enter = fadeIn(),
-                    exit = fadeOut()
-                ) {
-                    Box {
-                        ZoomableAsyncImage(
-                            model = zoomableMediaImage,
-                            contentDescription = null,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .background(MaterialTheme.colorScheme.background.copy(alpha = 0.9f))
-                        )
+                                                if (media.info.isNotEmpty()) {
+                                                    MediaInfo(
+                                                        info = media.info,
+                                                        contentPadding = PaddingValues(
+                                                            horizontal = LocalPaddings.current.large
+                                                        ) + horizontalInsets,
+                                                    )
+                                                }
 
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            onClick = { setZoomableMediaImage(null) },
-                            contentDescription = stringResource(R.string.back),
-                            modifier = Modifier
-                                .align(Alignment.TopStart)
-                                .padding(insetPaddingValues)
-                                .padding(
-                                    start = LocalPaddings.current.medium,
-                                    top = LocalPaddings.current.small
-                                )
-                        )
+                                                if (media.rankings.isNotEmpty()) {
+                                                    MediaRankings(
+                                                        selectedTimeSpanIndex = selectedTimeSpanIndex,
+                                                        onCheckedChange = {
+                                                            selectedTimeSpanIndex = it
+                                                            haptic.performHapticFeedback(
+                                                                HapticFeedbackType.SegmentTick
+                                                            )
+                                                        },
+                                                        rankings = media.rankings,
+                                                        year = media.year,
+                                                        season = media.season,
+                                                        modifier = Modifier
+                                                            .skipToLookaheadSize()
+                                                            .fillMaxWidth()
+                                                            .padding(horizontal = LocalPaddings.current.large)
+                                                            .padding(horizontalInsets)
+                                                    )
+                                                }
 
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(LocalPaddings.current.medium),
-                            modifier = Modifier
-                                .align(Alignment.BottomEnd)
-                                .padding(insetPaddingValues)
-                                .padding(
-                                    end = LocalPaddings.current.medium,
-                                    bottom = LocalPaddings.current.small
-                                )
-                        ) {
-                            Icon(
-                                imageVector = ImageVector.vectorResource(R.drawable.open),
-                                onClick = {
-                                    val appIntent = Intent(Intent.ACTION_VIEW, zoomableMediaImage?.toUri())
-                                    context.startActivity(appIntent)
-                                },
-                            )
+                                                if (media.genres.isNotEmpty()) {
+                                                    MediaGenres(
+                                                        genres = media.genres,
+                                                        onGenreClick = {
+                                                            onNavigateToExplore(ExploreRoute(genre = it))
+                                                        },
+                                                        contentPadding = PaddingValues(
+                                                            horizontal = LocalPaddings.current.large
+                                                        ) + horizontalInsets,
+                                                        modifier = Modifier.skipToLookaheadSize()
+                                                    )
+                                                }
 
-                            val clipboard = LocalClipboard.current
-                            val scope = rememberCoroutineScope()
-                            Icon(
-                                imageVector = ImageVector.vectorResource(R.drawable.link),
-                                onClick = {
-                                    val clipData = ClipData.newPlainText("Image URL", zoomableMediaImage)
-                                    val clipEntry = ClipEntry(clipData)
-                                    scope.launch {
-                                        clipboard.setClipEntry(clipEntry)
-                                    }
-                                },
-                            )
+                                                if (media.characters.isNotEmpty()) {
+                                                    MediaCredits(
+                                                        title = stringResource(R.string.characters),
+                                                        credits = media.characters,
+                                                        onCreditClick = { index, _ ->
+                                                            coroutineScope.launch {
+                                                                creditPagerState.scrollToPage(index)
+                                                            }
+                                                            showCharacterSheet = true
+                                                        },
+                                                        contentPadding = PaddingValues(
+                                                            horizontal = LocalPaddings.current.large
+                                                        ) + horizontalInsets,
+                                                    )
+                                                }
 
-                            var isDownloadQueued by remember { mutableStateOf(false) }
-                            AnimatedContent(targetState = isDownloadQueued) {
-                                if (!it) {
-                                    Icon(
-                                        imageVector = ImageVector.vectorResource(R.drawable.download),
-                                        onClick = {
-                                            zoomableMediaImage?.let { image ->
-                                                val downloadManager =
-                                                    context.getSystemService(DownloadManager::class.java)
-                                                val request = viewModel.requestDownloadImage(image)
-                                                val downloadId = downloadManager.enqueue(request)
+                                                if (media.staff.isNotEmpty()) {
+                                                    MediaCredits(
+                                                        title = stringResource(R.string.staff),
+                                                        credits = media.staff,
+                                                        onCreditClick = { index, _ ->
+                                                            coroutineScope.launch {
+                                                                creditPagerState.scrollToPage(index)
+                                                            }
+                                                            showStaffSheet = true
+                                                        },
+                                                        tagMinLines = 2,
+                                                        contentPadding = PaddingValues(
+                                                            horizontal = LocalPaddings.current.large
+                                                        ) + horizontalInsets,
+                                                    )
+                                                }
 
-                                                if (downloadId != -1L) {
-                                                    isDownloadQueued = true
+                                                if (media.trailer != null || media.streamingEpisodes.isNotEmpty()) {
+                                                    MediaWatch(
+                                                        trailer = media.trailer,
+                                                        streamingEpisodes = media.streamingEpisodes,
+                                                        modifier = Modifier
+                                                            .skipToLookaheadSize()
+                                                            .padding(horizontal = LocalPaddings.current.large)
+                                                            .padding(horizontalInsets)
+                                                    )
+                                                }
+
+                                                if (media.relations.isNotEmpty()) {
+                                                    MediaRelations(
+                                                        relations = media.relations,
+                                                        onItemClicked = {
+                                                            onNavigateToMediaItem(
+                                                                MediaPage(
+                                                                    id = it.id,
+                                                                    source = RELATIONS,
+                                                                    mediaType = it.type.name,
+                                                                )
+                                                            )
+                                                        },
+                                                        contentPadding = PaddingValues(
+                                                            horizontal = LocalPaddings.current.large
+                                                        ) + horizontalInsets,
+                                                    )
+                                                }
+
+                                                if (media.recommendations.isNotEmpty()) {
+                                                    MediaRecommendations(
+                                                        recommendations = media.recommendations,
+                                                        onItemClicked = {
+                                                            onNavigateToMediaItem(
+                                                                MediaPage(
+                                                                    id = it.id,
+                                                                    source = RECOMMENDATIONS,
+                                                                    mediaType = it.type.name,
+                                                                )
+                                                            )
+                                                        },
+                                                        contentPadding = PaddingValues(
+                                                            horizontal = LocalPaddings.current.large
+                                                        ) + horizontalInsets,
+                                                    )
                                                 }
                                             }
                                         },
+                                        contentPadding = PaddingValues(
+                                            top = LocalPaddings.current.medium / 2,
+                                            bottom = LocalPaddings.current.large +
+                                                    insetPaddingValues.calculateBottomPadding()
+                                        )
                                     )
-                                } else {
-                                    Icon(imageVector = ImageVector.vectorResource(R.drawable.download_done))
                                 }
+
+                                is Resource.Loading -> {
+                                    BannerLayout(
+                                        banner = { bannerModifier ->
+                                            Box(
+                                                bannerModifier.background(
+                                                    MaterialTheme.colorScheme.onBackground.copy(
+                                                        alpha = 0.035f
+                                                    )
+                                                )
+                                            )
+                                        },
+                                        content = {
+                                            LoadingBannerLayoutContent(
+                                                horizontalInsets = horizontalInsets,
+                                                modifier = Modifier.skipToLookaheadSize()
+                                            )
+                                        },
+                                        contentPadding = PaddingValues(
+                                            top = LocalPaddings.current.medium / 2,
+                                            bottom = LocalPaddings.current.large +
+                                                    insetPaddingValues.calculateBottomPadding()
+                                        )
+                                    )
+                                }
+
+                                // TODO: Error state.
+                                is Resource.Error -> {}
+                            }
+                        }
+
+                        val offset by animateDpAsState(
+                            targetValue = if (isAtTop)
+                                0.dp
+                            else
+                                dimensionResource(R.dimen.media_image_height) - dimensionResource(R.dimen.media_details_height),
+                            animationSpec = tween(durationMillis = 750),
+                            label = "media_card_height"
+                        )
+
+                        Box(
+                            modifier = Modifier
+                                .statusBarsPadding()
+                                .padding(
+                                    top = dimensionResource(R.dimen.media_details_height)
+                                            + LocalPaddings.current.medium
+                                            + 168.dp
+                                            - dimensionResource(R.dimen.media_image_height)
+                                            - insetPaddingValues.calculateTopPadding()
+                                            + offset,
+                                    start = LocalPaddings.current.large,
+                                )
+                                .padding(horizontalInsets)
+                                .height(dimensionResource(R.dimen.media_image_height) - offset)
+                        ) {
+                            MediaCard(
+                                image = media.data?.coverImage,
+                                tag = null,
+                                label = null,
+                                onClick = {
+                                    if (!isTransitionActive) {
+                                        setZoomableMediaImage(media.data?.coverImage)
+                                    }
+                                },
+                                modifier = Modifier.sharedBounds(
+                                    rememberSharedContentState(
+                                        SharedContentKey(
+                                            id = id,
+                                            source = source,
+                                            sharedComponents = Image to Image,
+                                        )
+                                    ),
+                                    animatedVisibilityScope,
+                                    resizeMode = SharedTransitionScope.ResizeMode.RemeasureToBounds
+                                )
+                            )
+                        }
+                    }
+
+                    AnimatedVisibility(
+                        visible = zoomableMediaImage != null,
+                        enter = fadeIn(),
+                        exit = fadeOut()
+                    ) {
+                        Box {
+                            ZoomableAsyncImage(
+                                model = zoomableMediaImage,
+                                contentDescription = null,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(MaterialTheme.colorScheme.background.copy(alpha = 0.9f))
+                            )
+
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                                onClick = { setZoomableMediaImage(null) },
+                                contentDescription = stringResource(R.string.back),
+                                modifier = Modifier
+                                    .align(Alignment.TopStart)
+                                    .padding(insetPaddingValues)
+                                    .padding(
+                                        start = LocalPaddings.current.medium,
+                                        top = LocalPaddings.current.small
+                                    )
+                            )
+
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(LocalPaddings.current.medium),
+                                modifier = Modifier
+                                    .align(Alignment.BottomEnd)
+                                    .padding(insetPaddingValues)
+                                    .padding(
+                                        end = LocalPaddings.current.medium,
+                                        bottom = LocalPaddings.current.small
+                                    )
+                            ) {
+                                Icon(
+                                    imageVector = ImageVector.vectorResource(R.drawable.open),
+                                    onClick = {
+                                        val appIntent =
+                                            Intent(Intent.ACTION_VIEW, zoomableMediaImage?.toUri())
+                                        context.startActivity(appIntent)
+                                    },
+                                )
+
+                                val clipboard = LocalClipboard.current
+                                val scope = rememberCoroutineScope()
+                                Icon(
+                                    imageVector = ImageVector.vectorResource(R.drawable.link),
+                                    onClick = {
+                                        val clipData =
+                                            ClipData.newPlainText("Image URL", zoomableMediaImage)
+                                        val clipEntry = ClipEntry(clipData)
+                                        scope.launch {
+                                            clipboard.setClipEntry(clipEntry)
+                                        }
+                                    },
+                                )
+
+                                var isDownloadQueued by remember { mutableStateOf(false) }
+                                AnimatedContent(targetState = isDownloadQueued) {
+                                    if (!it) {
+                                        Icon(
+                                            imageVector = ImageVector.vectorResource(R.drawable.download),
+                                            onClick = {
+                                                zoomableMediaImage?.let { image ->
+                                                    val downloadManager =
+                                                        context.getSystemService(DownloadManager::class.java)
+                                                    val request =
+                                                        viewModel.requestDownloadImage(image)
+                                                    val downloadId =
+                                                        downloadManager.enqueue(request)
+
+                                                    if (downloadId != -1L) {
+                                                        isDownloadQueued = true
+                                                    }
+                                                }
+                                            },
+                                        )
+                                    } else {
+                                        Icon(imageVector = ImageVector.vectorResource(R.drawable.download_done))
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    media.data?.let { media ->
+                        key(media.tracking.isFavourite) {
+                            var isFavourite by rememberSaveable { mutableStateOf(media.tracking.isFavourite) }
+
+                            AnimatedVisibility(
+                                visible = !isTransitionActive && (scrollState.lastScrolledBackward || isAtTop) && isBottomBarVisible,
+                                enter = fadeIn() + slideInVertically { it },
+                                exit = fadeOut() + slideOutVertically { it },
+                                modifier = Modifier
+                                    .align(Alignment.BottomCenter)
+                                    .renderInSharedTransitionScopeOverlay(zIndexInOverlay = 1f)
+                            ) {
+                                BottomToolbar(
+                                    isLoggedIn = isLoggedIn,
+                                    onBack = onBack,
+                                    onShare = {
+                                        viewModel.shareText(
+                                            linkUrl = media.siteUrl,
+                                            context = context
+                                        )
+                                    },
+                                    onAdd = { isUpdateEntryDialogVisible = true },
+                                    isFavourite = isFavourite,
+                                    onFavourite = {
+                                        isFavourite = !isFavourite
+                                        viewModel.toggleFavourite(
+                                            media.tracking.type,
+                                            media.id,
+                                            isFavourite
+                                        )
+                                    },
+                                    modifier = Modifier.navigationBarsPadding()
+                                )
+                            }
+
+                            if (isUpdateEntryDialogVisible) {
+                                UpdateEntryDialog(
+                                    item = media.tracking,
+                                    updateEntry = viewModel::updateMediaListEntry,
+                                    isFavourite = isFavourite,
+                                    setIsFavourite = { isFavourite = it },
+                                    favouriteEntry = {
+                                        viewModel.toggleFavourite(
+                                            media.tracking.type,
+                                            media.id,
+                                            isFavourite
+                                        )
+                                    },
+                                    onDismissRequest = { isUpdateEntryDialogVisible = false },
+                                    useExpressiveProgressIndicator = true,
+                                )
                             }
                         }
                     }
                 }
 
-                media.data?.let { media ->
-                    key(media.tracking.isFavourite) {
-                        var isFavourite by rememberSaveable { mutableStateOf(media.tracking.isFavourite) }
-
-                        AnimatedVisibility(
-                            visible = !isTransitionActive && (scrollState.lastScrolledBackward || isAtTop) && isBottomBarVisible,
-                            enter = fadeIn() + slideInVertically { it },
-                            exit = fadeOut() + slideOutVertically { it },
-                            modifier = Modifier
-                                .align(Alignment.BottomCenter)
-                                .renderInSharedTransitionScopeOverlay(zIndexInOverlay = 1f)
-                        ) {
-                            BottomToolbar(
-                                isLoggedIn = isLoggedIn,
-                                onBack = onBack,
-                                onShare = {
-                                    viewModel.shareText(
-                                        linkUrl = media.siteUrl,
-                                        context = context
-                                    )
-                                },
-                                onAdd = { isUpdateEntryDialogVisible = true },
-                                isFavourite = isFavourite,
-                                onFavourite = {
-                                    isFavourite = !isFavourite
-                                    viewModel.toggleFavourite(media.tracking.type, media.id, isFavourite)
-                                },
-                                modifier = Modifier.navigationBarsPadding()
-                            )
-                        }
-
-                        if (isUpdateEntryDialogVisible) {
-                            UpdateEntryDialog(
-                                item = media.tracking,
-                                updateEntry = viewModel::updateMediaListEntry,
-                                isFavourite = isFavourite,
-                                setIsFavourite = { isFavourite = it },
-                                favouriteEntry = {
-                                    viewModel.toggleFavourite(media.tracking.type, media.id, isFavourite)
-                                },
-                                onDismissRequest = { isUpdateEntryDialogVisible = false },
-                                useExpressiveProgressIndicator = true,
-                            )
-                        }
-                    }
-                }
-            }
-
-            if (showDetailsSheet) {
-                media.data?.let { media ->
-                    BottomSheet(
-                        sheetState = detailsSheetState,
-                        onDismissRequest = { showDetailsSheet = false },
-                        deviceScreenCornerRadiusDp = deviceScreenCornerRadiusDp,
-                    ) { paddingValues, modifier ->
-                        Column(modifier) {
-                            Text(
-                                text = media.title.orEmpty(),
-                                color = MaterialTheme.colorScheme.onBackground,
-                                style = MaterialTheme.typography.titleLarge,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-                                    .padding(paddingValues)
-                                    .padding(vertical = LocalPaddings.current.medium)
-                            )
-
-                            MediaDescription(
-                                html = media.description,
-                                modifier = Modifier
-                                    .padding(paddingValues)
-                                    .padding(top = LocalPaddings.current.medium)
-                            )
-                        }
-                    }
-                }
-            }
-
-            if (showCharacterSheet || showStaffSheet) {
-                media.data?.let { media ->
-                    BottomSheet(
-                        sheetState = creditSheetState,
-                        dragHandleBackgroundColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                        onDismissRequest = {
-                            if (showCharacterSheet) {
-                                showCharacterSheet = false
-                            } else showStaffSheet = false
-                        },
-                        deviceScreenCornerRadiusDp = deviceScreenCornerRadiusDp
-                    ) { paddingValues, modifier ->
-                        HorizontalPager(state = creditPagerState) { page ->
-                            Column(modifier = modifier) {
-                                val currentCredit = if (showCharacterSheet) {
-                                    media.characters[page]
-                                } else {
-                                    media.staff[page]
-                                }
-                                Row(
-                                    horizontalArrangement = Arrangement.spacedBy(
-                                        LocalPaddings.current.medium
-                                    ),
+                if (showDetailsSheet) {
+                    media.data?.let { media ->
+                        BottomSheet(
+                            sheetState = detailsSheetState,
+                            onDismissRequest = { showDetailsSheet = false },
+                            deviceScreenCornerRadiusDp = deviceScreenCornerRadiusDp,
+                        ) { paddingValues, modifier ->
+                            Column(modifier) {
+                                Text(
+                                    text = media.title.orEmpty(),
+                                    color = MaterialTheme.colorScheme.onBackground,
+                                    style = MaterialTheme.typography.titleLarge,
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                                         .padding(paddingValues)
-                                        .padding(bottom = LocalPaddings.current.large)
-                                        .graphicsLayer {
-                                            val pageOffset = (
-                                                    creditPagerState.currentPage - page + creditPagerState.currentPageOffsetFraction
-                                                    ).absoluteValue
+                                        .padding(vertical = LocalPaddings.current.medium)
+                                )
 
-                                            alpha = lerp(
-                                                start = 0f,
-                                                stop = 1f,
-                                                fraction = 1f - pageOffset.coerceIn(0f, 1f)
-                                            )
-                                            scaleY = lerp(
-                                                start = 0.9f,
-                                                stop = 1f,
-                                                fraction = 1f - pageOffset.coerceIn(0f, 1f)
-                                            )
-                                            scaleX = lerp(
-                                                start = 0.9f,
-                                                stop = 1f,
-                                                fraction = 1f - pageOffset.coerceIn(0f, 1f)
-                                            )
-                                        }
-                                ) {
-                                    CharacterCard(
-                                        image = currentCredit.image,
-                                        tag = null,
-                                        tagMinLines = 1,
-                                        label = null,
-                                        onClick = {},
-                                    )
+                                MediaDescription(
+                                    html = media.description,
+                                    modifier = Modifier
+                                        .padding(paddingValues)
+                                        .padding(top = LocalPaddings.current.medium)
+                                )
+                            }
+                        }
+                    }
+                }
 
-                                    Column(
-                                        verticalArrangement = Arrangement.spacedBy(
-                                            LocalPaddings.current.small
-                                        ),
-                                        modifier = Modifier.height(dimensionResource(R.dimen.character_image_height))
-                                    ) {
-                                        Column(
-                                            verticalArrangement = Arrangement.spacedBy(
-                                                LocalPaddings.current.tiny
-                                            )
-                                        ) {
-                                            Text(
-                                                text = currentCredit.name.orEmpty(),
-                                                color = MaterialTheme.colorScheme.onBackground,
-                                                style = MaterialTheme.typography.titleLarge,
-                                            )
-
-                                            Row(
-                                                horizontalArrangement = Arrangement.spacedBy(
-                                                    LocalPaddings.current.small
-                                                )
-                                            ) {
-                                                currentCredit.dob?.let { dob ->
-                                                    Chip(
-                                                        color = Color(0xFF80DF87),
-                                                        text = dob,
-                                                        iconPadding = PaddingValues(bottom = 2.dp),
-                                                        icon = ImageVector.vectorResource(R.drawable.cake),
-                                                    )
-                                                }
-
-                                                currentCredit.favourites?.let { fav ->
-                                                    Chip(
-                                                        color = Color(0xFFFF9999),
-                                                        text = fav,
-                                                        icon = Icons.Rounded.Favorite
-                                                    )
-                                                }
-                                            }
-                                        }
-
-                                        if (currentCredit.alternativeNames.isNotBlank()) {
-                                            MediaDescription(currentCredit.alternativeNames)
-                                        }
+                if (showCharacterSheet || showStaffSheet) {
+                    media.data?.let { media ->
+                        BottomSheet(
+                            sheetState = creditSheetState,
+                            dragHandleBackgroundColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                            onDismissRequest = {
+                                if (showCharacterSheet) {
+                                    showCharacterSheet = false
+                                } else showStaffSheet = false
+                            },
+                            deviceScreenCornerRadiusDp = deviceScreenCornerRadiusDp
+                        ) { paddingValues, modifier ->
+                            HorizontalPager(state = creditPagerState) { page ->
+                                Column(modifier = modifier) {
+                                    val currentCredit = if (showCharacterSheet) {
+                                        media.characters[page]
+                                    } else {
+                                        media.staff[page]
                                     }
-                                }
-
-                                // TODO: Remove spoilers.
-                                currentCredit.description?.let { description ->
-                                    MediaDescription(
-                                        html = description,
-                                        onLinkClick = onLinkClick@{
-                                            val id =
-                                                it?.split("/")?.getOrNull(4)?.toIntOrNull()
-                                                    ?: return@onLinkClick null
-                                            val character =
-                                                media.characters.find { character -> character.id == id }
-                                                    ?: return@onLinkClick null
-                                            val index = media.characters.indexOf(character)
-                                            if (index != -1) {
-                                                coroutineScope.launch {
-                                                    creditPagerState.animateScrollToPage(
-                                                        index
-                                                    )
-                                                }
-                                            } else return@onLinkClick null
-                                            return@onLinkClick Unit
-                                        },
+                                    Row(
+                                        horizontalArrangement = Arrangement.spacedBy(
+                                            LocalPaddings.current.medium
+                                        ),
                                         modifier = Modifier
-                                            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                                            .fillMaxWidth()
+                                            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                                             .padding(paddingValues)
-                                            .padding(top = LocalPaddings.current.medium)
+                                            .padding(bottom = LocalPaddings.current.large)
                                             .graphicsLayer {
                                                 val pageOffset = (
                                                         creditPagerState.currentPage - page + creditPagerState.currentPageOffsetFraction
@@ -840,37 +766,140 @@ fun MediaPage(
                                                 alpha = lerp(
                                                     start = 0f,
                                                     stop = 1f,
-                                                    fraction = 1f - pageOffset.coerceIn(
-                                                        0f,
-                                                        1f
-                                                    )
+                                                    fraction = 1f - pageOffset.coerceIn(0f, 1f)
                                                 )
                                                 scaleY = lerp(
                                                     start = 0.9f,
                                                     stop = 1f,
-                                                    fraction = 1f - pageOffset.coerceIn(
-                                                        0f,
-                                                        1f
-                                                    )
+                                                    fraction = 1f - pageOffset.coerceIn(0f, 1f)
                                                 )
                                                 scaleX = lerp(
                                                     start = 0.9f,
                                                     stop = 1f,
-                                                    fraction = 1f - pageOffset.coerceIn(
-                                                        0f,
-                                                        1f
-                                                    )
-                                                )
-                                                translationY = lerp(
-                                                    start = size.height * -0.025f,
-                                                    stop = 0f,
-                                                    fraction = 1f - pageOffset.coerceIn(
-                                                        0f,
-                                                        1f
-                                                    )
+                                                    fraction = 1f - pageOffset.coerceIn(0f, 1f)
                                                 )
                                             }
-                                    )
+                                    ) {
+                                        CharacterCard(
+                                            image = currentCredit.image,
+                                            tag = null,
+                                            tagMinLines = 1,
+                                            label = null,
+                                            onClick = {},
+                                        )
+
+                                        Column(
+                                            verticalArrangement = Arrangement.spacedBy(
+                                                LocalPaddings.current.small
+                                            ),
+                                            modifier = Modifier.height(dimensionResource(R.dimen.character_image_height))
+                                        ) {
+                                            Column(
+                                                verticalArrangement = Arrangement.spacedBy(
+                                                    LocalPaddings.current.tiny
+                                                )
+                                            ) {
+                                                Text(
+                                                    text = currentCredit.name.orEmpty(),
+                                                    color = MaterialTheme.colorScheme.onBackground,
+                                                    style = MaterialTheme.typography.titleLarge,
+                                                )
+
+                                                Row(
+                                                    horizontalArrangement = Arrangement.spacedBy(
+                                                        LocalPaddings.current.small
+                                                    )
+                                                ) {
+                                                    currentCredit.dob?.let { dob ->
+                                                        Chip(
+                                                            color = Color(0xFF80DF87),
+                                                            text = dob,
+                                                            iconPadding = PaddingValues(bottom = 2.dp),
+                                                            icon = ImageVector.vectorResource(R.drawable.cake),
+                                                        )
+                                                    }
+
+                                                    currentCredit.favourites?.let { fav ->
+                                                        Chip(
+                                                            color = Color(0xFFFF9999),
+                                                            text = fav,
+                                                            icon = Icons.Rounded.Favorite
+                                                        )
+                                                    }
+                                                }
+                                            }
+
+                                            if (currentCredit.alternativeNames.isNotBlank()) {
+                                                MediaDescription(currentCredit.alternativeNames)
+                                            }
+                                        }
+                                    }
+
+                                    // TODO: Remove spoilers.
+                                    currentCredit.description?.let { description ->
+                                        MediaDescription(
+                                            html = description,
+                                            onLinkClick = onLinkClick@{
+                                                val id =
+                                                    it?.split("/")?.getOrNull(4)?.toIntOrNull()
+                                                        ?: return@onLinkClick null
+                                                val character =
+                                                    media.characters.find { character -> character.id == id }
+                                                        ?: return@onLinkClick null
+                                                val index = media.characters.indexOf(character)
+                                                if (index != -1) {
+                                                    coroutineScope.launch {
+                                                        creditPagerState.animateScrollToPage(
+                                                            index
+                                                        )
+                                                    }
+                                                } else return@onLinkClick null
+                                                return@onLinkClick Unit
+                                            },
+                                            modifier = Modifier
+                                                .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                                                .padding(paddingValues)
+                                                .padding(top = LocalPaddings.current.medium)
+                                                .graphicsLayer {
+                                                    val pageOffset = (
+                                                            creditPagerState.currentPage - page + creditPagerState.currentPageOffsetFraction
+                                                            ).absoluteValue
+
+                                                    alpha = lerp(
+                                                        start = 0f,
+                                                        stop = 1f,
+                                                        fraction = 1f - pageOffset.coerceIn(
+                                                            0f,
+                                                            1f
+                                                        )
+                                                    )
+                                                    scaleY = lerp(
+                                                        start = 0.9f,
+                                                        stop = 1f,
+                                                        fraction = 1f - pageOffset.coerceIn(
+                                                            0f,
+                                                            1f
+                                                        )
+                                                    )
+                                                    scaleX = lerp(
+                                                        start = 0.9f,
+                                                        stop = 1f,
+                                                        fraction = 1f - pageOffset.coerceIn(
+                                                            0f,
+                                                            1f
+                                                        )
+                                                    )
+                                                    translationY = lerp(
+                                                        start = size.height * -0.025f,
+                                                        stop = 0f,
+                                                        fraction = 1f - pageOffset.coerceIn(
+                                                            0f,
+                                                            1f
+                                                        )
+                                                    )
+                                                }
+                                        )
+                                    }
                                 }
                             }
                         }
