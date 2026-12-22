@@ -114,7 +114,9 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType.Companion.Reject
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType.Companion.SegmentTick
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType.Companion.ToggleOff
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
@@ -358,9 +360,7 @@ fun MediaPage(
                                                         selectedTimeSpanIndex = selectedTimeSpanIndex,
                                                         onCheckedChange = {
                                                             selectedTimeSpanIndex = it
-                                                            haptic.performHapticFeedback(
-                                                                HapticFeedbackType.SegmentTick
-                                                            )
+                                                            haptic.performHapticFeedback(SegmentTick)
                                                         },
                                                         rankings = media.rankings,
                                                         year = media.year,
@@ -667,6 +667,9 @@ fun MediaPage(
                                     onAdd = { isUpdateEntryDialogVisible = true },
                                     isFavourite = isFavourite,
                                     onFavourite = {
+                                        haptic.performHapticFeedback(
+                                            if (isFavourite) ToggleOff else Reject
+                                        )
                                         isFavourite = !isFavourite
                                         viewModel.toggleFavourite(
                                             media.tracking.type,
