@@ -186,6 +186,10 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
+import me.saket.telephoto.ExperimentalTelephotoApi
+import me.saket.telephoto.flick.FlickToDismiss
+import me.saket.telephoto.flick.FlickToDismissState
+import me.saket.telephoto.flick.rememberFlickToDismissState
 import me.saket.telephoto.zoomable.coil3.ZoomableAsyncImage
 import kotlin.math.absoluteValue
 import kotlin.time.Clock
@@ -196,7 +200,7 @@ import kotlin.time.Duration.Companion.seconds
 private const val RECOMMENDATIONS = "Recommendations"
 private const val RELATIONS = "Relations"
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalTelephotoApi::class)
 @Composable
 @Suppress(
     "CognitiveComplexMethod",
@@ -558,14 +562,30 @@ fun MediaPage(
                         enter = fadeIn(),
                         exit = fadeOut()
                     ) {
-                        Box {
-                            ZoomableAsyncImage(
-                                model = zoomableMediaImage,
-                                contentDescription = null,
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .background(MaterialTheme.colorScheme.background.copy(alpha = 0.9f))
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(MaterialTheme.colorScheme.background.copy(alpha = 0.9f))
+                        ) {
+                            val flickState = rememberFlickToDismissState(
+                                rotateOnDrag = true,
+                                rubberBandingSpec = FlickToDismissState.RubberBandingSpec(),
                             )
+                            val gestureState = flickState.gestureState
+                            if (gestureState is FlickToDismissState.GestureState.Dismissing) {
+                                LaunchedEffect(Unit) {
+                                    delay(gestureState.animationDuration / 2)
+                                    setZoomableMediaImage(null)
+                                }
+                            }
+
+                            FlickToDismiss(state = flickState) {
+                                ZoomableAsyncImage(
+                                    model = zoomableMediaImage,
+                                    contentDescription = null,
+                                    modifier = Modifier.fillMaxSize()
+                                )
+                            }
 
                             Icon(
                                 imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
@@ -744,7 +764,10 @@ fun MediaPage(
                             },
                             deviceScreenCornerRadiusDp = deviceScreenCornerRadiusDp
                         ) { paddingValues, modifier ->
-                            HorizontalPager(state = creditPagerState) { page ->
+                            HorizontalPager(
+                                state = creditPagerState,
+                                beyondViewportPageCount = 1,
+                            ) { page ->
                                 Column(modifier = modifier) {
                                     val currentCredit = if (showCharacterSheet) {
                                         media.characters[page]
@@ -787,7 +810,12 @@ fun MediaPage(
                                             tag = null,
                                             tagMinLines = 1,
                                             label = null,
-                                            onClick = {},
+                                            onClick = {
+                                                setZoomableMediaImage(currentCredit.image)
+                                                if (showCharacterSheet) {
+                                                    showCharacterSheet = false
+                                                } else showStaffSheet = false
+                                            },
                                         )
 
                                         Column(
