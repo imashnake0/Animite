@@ -231,7 +231,6 @@ fun MediaPage(
 
     val media by viewModel.media.collectAsState()
     val source by viewModel.source.collectAsState()
-    val listSize by viewModel.listSize.collectAsState()
     val id by viewModel.id.collectAsState()
 
     val isLoggedIn by viewModel.isLoggedIn.collectAsState(initial = false)
@@ -245,7 +244,8 @@ fun MediaPage(
     var showCharacterSheet by remember { mutableStateOf(false) }
     var showStaffSheet by remember { mutableStateOf(false) }
 
-    val creditPagerState = rememberPagerState(pageCount = { listSize })
+    val characterPagerState = rememberPagerState(pageCount = { media.data?.characters.orEmpty().size })
+    val staffPagerState = rememberPagerState(pageCount = { media.data?.staff.orEmpty().size })
     val creditSheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
     val coroutineScope = rememberCoroutineScope()
 
@@ -396,7 +396,7 @@ fun MediaPage(
                                                         credits = media.characters,
                                                         onCreditClick = { index, _ ->
                                                             coroutineScope.launch {
-                                                                creditPagerState.scrollToPage(index)
+                                                                characterPagerState.scrollToPage(index)
                                                             }
                                                             showCharacterSheet = true
                                                         },
@@ -412,7 +412,7 @@ fun MediaPage(
                                                         credits = media.staff,
                                                         onCreditClick = { index, _ ->
                                                             coroutineScope.launch {
-                                                                creditPagerState.scrollToPage(index)
+                                                                staffPagerState.scrollToPage(index)
                                                             }
                                                             showStaffSheet = true
                                                         },
@@ -754,6 +754,9 @@ fun MediaPage(
 
                 if (showCharacterSheet || showStaffSheet) {
                     media.data?.let { media ->
+                        val creditPagerState = if (showCharacterSheet) {
+                            characterPagerState
+                        } else staffPagerState
                         BottomSheet(
                             sheetState = creditSheetState,
                             dragHandleBackgroundColor = MaterialTheme.colorScheme.surfaceContainerHighest,
@@ -784,25 +787,26 @@ fun MediaPage(
                                             .padding(paddingValues)
                                             .padding(bottom = LocalPaddings.current.large)
                                             .graphicsLayer {
-                                                val pageOffset = (
-                                                        creditPagerState.currentPage - page + creditPagerState.currentPageOffsetFraction
-                                                        ).absoluteValue
+                                                val pageOffset =
+                                                    1f - (creditPagerState.currentPage - page + creditPagerState.currentPageOffsetFraction)
+                                                        .absoluteValue
+                                                        .coerceIn(0f, 1f)
 
-                                                alpha = lerp(
+                                                val alphaRatio = lerp(
                                                     start = 0f,
                                                     stop = 1f,
-                                                    fraction = 1f - pageOffset.coerceIn(0f, 1f)
+                                                    fraction = pageOffset
                                                 )
-                                                scaleY = lerp(
+
+                                                val scaleRatio = lerp(
                                                     start = 0.9f,
                                                     stop = 1f,
-                                                    fraction = 1f - pageOffset.coerceIn(0f, 1f)
+                                                    fraction = pageOffset
                                                 )
-                                                scaleX = lerp(
-                                                    start = 0.9f,
-                                                    stop = 1f,
-                                                    fraction = 1f - pageOffset.coerceIn(0f, 1f)
-                                                )
+
+                                                alpha = alphaRatio
+                                                scaleY = scaleRatio
+                                                scaleX = scaleRatio
                                             }
                                     ) {
                                         CharacterCard(
@@ -891,41 +895,30 @@ fun MediaPage(
                                                 .padding(paddingValues)
                                                 .padding(top = LocalPaddings.current.medium)
                                                 .graphicsLayer {
-                                                    val pageOffset = (
-                                                            creditPagerState.currentPage - page + creditPagerState.currentPageOffsetFraction
-                                                            ).absoluteValue
+                                                    val pageOffset =
+                                                        1f - (creditPagerState.currentPage - page + creditPagerState.currentPageOffsetFraction)
+                                                            .absoluteValue
+                                                            .coerceIn(0f, 1f)
 
                                                     alpha = lerp(
                                                         start = 0f,
                                                         stop = 1f,
-                                                        fraction = 1f - pageOffset.coerceIn(
-                                                            0f,
-                                                            1f
-                                                        )
+                                                        fraction = pageOffset
                                                     )
                                                     scaleY = lerp(
                                                         start = 0.9f,
                                                         stop = 1f,
-                                                        fraction = 1f - pageOffset.coerceIn(
-                                                            0f,
-                                                            1f
-                                                        )
+                                                        fraction = pageOffset
                                                     )
                                                     scaleX = lerp(
                                                         start = 0.9f,
                                                         stop = 1f,
-                                                        fraction = 1f - pageOffset.coerceIn(
-                                                            0f,
-                                                            1f
-                                                        )
+                                                        fraction = pageOffset
                                                     )
                                                     translationY = lerp(
                                                         start = size.height * -0.025f,
                                                         stop = 0f,
-                                                        fraction = 1f - pageOffset.coerceIn(
-                                                            0f,
-                                                            1f
-                                                        )
+                                                        fraction = pageOffset
                                                     )
                                                 }
                                         )
@@ -1196,7 +1189,12 @@ private fun formatCountdown(remaining: Duration): String? {
     return remaining.toComponents { days, hours, minutes, seconds, _ ->
         buildString {
             if (days > 0) append(stringResource(R.string.countdown_days, days)).append(" ")
-            if (hours > 0 || days > 0) append(stringResource(R.string.countdown_hours, hours)).append(" ")
+            if (hours > 0 || days > 0) append(
+                stringResource(
+                    R.string.countdown_hours,
+                    hours
+                )
+            ).append(" ")
             if (days == 0L) {
                 append(stringResource(R.string.countdown_minutes, minutes)).append(" ")
                 append(stringResource(R.string.countdown_seconds, seconds))
@@ -1390,7 +1388,7 @@ private fun MediaRankings(
                         slideIntoContainer(towards = Up, initialOffset = { it / 3 }))
                     .togetherWith(
                         fadeOut(animationSpec = tween(90)) +
-                                slideOutOfContainer(towards = Down, targetOffset =  { it / 3 })
+                                slideOutOfContainer(towards = Down, targetOffset = { it / 3 })
                     )
             }
         ) {

@@ -54,12 +54,6 @@ class MediaPageViewModel @Inject constructor(
     val source = savedStateHandle.getStateFlow(Constants.SOURCE, navArgs.source)
     val id = savedStateHandle.getStateFlow(Constants.ID, navArgs.id)
 
-    val listSize = preferencesRepository.listSize.filterNotNull().stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.Eagerly,
-        initialValue = 10
-    )
-
     val prefs = combine(
         flow = preferencesRepository.scoreFormat
             .filterNotNull()
