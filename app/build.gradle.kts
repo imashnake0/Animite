@@ -12,8 +12,8 @@ plugins {
 android {
     defaultConfig {
         applicationId = "com.imashnake.animite"
-        versionCode = 65
-        versionName = "0.8.0-alpha04"
+        versionCode = 66
+        versionName = "0.8.1-alpha01"
     }
 
     signingConfigs {
