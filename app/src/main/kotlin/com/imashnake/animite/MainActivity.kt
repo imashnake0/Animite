@@ -108,7 +108,7 @@ class MainActivity : ComponentActivity() {
             }
 
             val theme by settingsViewModel.theme.collectAsState(initial = Theme.DEVICE_THEME.name)
-            val useSystemColorScheme by settingsViewModel.useSystemColorScheme.collectAsState(initial = false)
+            val useSystemColorScheme by settingsViewModel.useSystemColorScheme.collectAsState(initial = true)
             val isAmoled by settingsViewModel.isAmoled.collectAsState(initial = false)
             val density by settingsViewModel.density.collectAsState(initial = Density.COMFY.name)
             val showUserDescription by settingsViewModel.showUserDescription.collectAsStateWithLifecycle(initialValue = true)

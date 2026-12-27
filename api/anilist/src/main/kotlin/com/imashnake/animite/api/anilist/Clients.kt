@@ -6,6 +6,7 @@ import com.apollographql.apollo.api.http.HttpResponse
 import com.apollographql.apollo.network.http.HttpInterceptor
 import com.apollographql.apollo.network.http.HttpInterceptorChain
 import com.apollographql.apollo.network.http.LoggingInterceptor
+import com.apollographql.apollo.network.http.LoggingInterceptor.Level
 import com.apollographql.cache.normalized.memory.MemoryCacheFactory
 import com.apollographql.cache.normalized.sql.SqlNormalizedCacheFactory
 import com.imashnake.animite.api.anilist.cache.Cache.cache
@@ -46,13 +47,13 @@ private val aniListRefererInterceptor = object : HttpInterceptor {
 /**
  * Creates an [ApolloClient] configured to access AniList APIs.
  */
-fun createApolloHttpClient(): ApolloClient {
+fun createApolloHttpClient(isDebugBuild: Boolean): ApolloClient {
     val cacheFactory = MemoryCacheFactory.chain(SqlCacheFactory)
     return ApolloClient.Builder()
         .dispatcher(Dispatchers.IO)
         .serverUrl(BaseUrl)
         .addHttpInterceptor(aniListRefererInterceptor)
-        .addHttpInterceptor(LoggingInterceptor(LoggingInterceptor.Level.BODY))
+        .addHttpInterceptor(getLoggingInterceptor(isDebugBuild))
         .cache(cacheFactory)
         .build()
 }
@@ -62,7 +63,8 @@ fun createApolloHttpClient(): ApolloClient {
  * details from [PreferencesRepository].
  */
 fun createAuthenticatedApolloHttpClient(
-    preferencesRepository: PreferencesRepository
+    preferencesRepository: PreferencesRepository,
+    isDebugBuild: Boolean,
 ): ApolloClient {
     val httpInterceptor = object : HttpInterceptor {
         override suspend fun intercept(
@@ -84,7 +86,11 @@ fun createAuthenticatedApolloHttpClient(
         .serverUrl(BaseUrl)
         .addHttpInterceptor(httpInterceptor)
         .addHttpInterceptor(aniListRefererInterceptor)
-        .addHttpInterceptor(LoggingInterceptor(LoggingInterceptor.Level.BODY))
+        .addHttpInterceptor(getLoggingInterceptor(isDebugBuild))
         .cache(cacheFactory)
         .build()
 }
+
+private fun getLoggingInterceptor(isDebugBuild: Boolean) = LoggingInterceptor(
+    if (isDebugBuild) Level.BODY else Level.NONE
+)

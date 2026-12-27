@@ -11,7 +11,9 @@ import dagger.hilt.android.HiltAndroidApp
 class AnimiteApplication: Application(), SingletonImageLoader.Factory {
     override fun newImageLoader(context: PlatformContext): ImageLoader {
         return ImageLoader.Builder(this)
-            .logger(DebugLogger())
+            .apply {
+                if (BuildConfig.DEBUG) logger(DebugLogger())
+            }
             .build()
     }
 }
