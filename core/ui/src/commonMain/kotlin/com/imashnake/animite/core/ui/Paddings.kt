@@ -40,6 +40,11 @@ data class PaddingFloats(
 
 val LocalPaddings = staticCompositionLocalOf<Paddings> { error("Paddings must be set!") }
 
+private val PaddingFloatsConverter = TwoWayConverter<PaddingFloats, AnimationVector4D>(
+    convertToVector = { AnimationVector4D(it.tiny, it.small, it.medium, it.large) },
+    convertFromVector = { PaddingFloats(tiny = it.v1, small = it.v2, medium = it.v3, large = it.v4) },
+)
+
 @Composable
 fun rememberDefaultPaddings(density: Density = Density.COMFY): Paddings {
     val densityAnim by animateValueAsState(
@@ -63,24 +68,7 @@ fun rememberDefaultPaddings(density: Density = Density.COMFY): Paddings {
                 large = 12f,
             )
         },
-        typeConverter = TwoWayConverter(
-            convertToVector = {
-                AnimationVector4D(
-                    it.tiny,
-                    it.small,
-                    it.medium,
-                    it.large,
-                )
-            },
-            convertFromVector = {
-                PaddingFloats(
-                    tiny = it.v1,
-                    small = it.v2,
-                    medium = it.v3,
-                    large = it.v4,
-                )
-            }
-        ),
+        typeConverter = PaddingFloatsConverter,
         animationSpec = tween(750)
     )
     return Paddings(
