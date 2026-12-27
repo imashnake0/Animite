@@ -47,13 +47,13 @@ private val aniListRefererInterceptor = object : HttpInterceptor {
 /**
  * Creates an [ApolloClient] configured to access AniList APIs.
  */
-fun createApolloHttpClient(): ApolloClient {
+fun createApolloHttpClient(isDebugBuild: Boolean): ApolloClient {
     val cacheFactory = MemoryCacheFactory.chain(SqlCacheFactory)
     return ApolloClient.Builder()
         .dispatcher(Dispatchers.IO)
         .serverUrl(BaseUrl)
         .addHttpInterceptor(aniListRefererInterceptor)
-        .addHttpInterceptor(LoggingInterceptor(LoggingInterceptor.Level.BODY))
+        .addHttpInterceptor(getLoggingInterceptor(isDebugBuild))
         .cache(cacheFactory)
         .build()
 }
@@ -86,9 +86,11 @@ fun createAuthenticatedApolloHttpClient(
         .serverUrl(BaseUrl)
         .addHttpInterceptor(httpInterceptor)
         .addHttpInterceptor(aniListRefererInterceptor)
-        .addHttpInterceptor(
-            LoggingInterceptor(if (isDebugBuild) Level.BODY else Level.NONE)
-        )
+        .addHttpInterceptor(getLoggingInterceptor(isDebugBuild))
         .cache(cacheFactory)
         .build()
 }
+
+private fun getLoggingInterceptor(isDebugBuild: Boolean) = LoggingInterceptor(
+    if (isDebugBuild) Level.BODY else Level.NONE
+)

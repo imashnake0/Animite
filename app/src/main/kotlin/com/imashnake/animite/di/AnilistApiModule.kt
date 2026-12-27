@@ -21,7 +21,7 @@ object AnilistApiModule {
     @Provides
     @Singleton
     fun provideApolloClient(): ApolloClient {
-        return createApolloHttpClient()
+        return createApolloHttpClient(BuildConfig.DEBUG)
     }
 
     @Provides
