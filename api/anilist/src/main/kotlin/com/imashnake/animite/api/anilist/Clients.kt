@@ -6,6 +6,7 @@ import com.apollographql.apollo.api.http.HttpResponse
 import com.apollographql.apollo.network.http.HttpInterceptor
 import com.apollographql.apollo.network.http.HttpInterceptorChain
 import com.apollographql.apollo.network.http.LoggingInterceptor
+import com.apollographql.apollo.network.http.LoggingInterceptor.Level
 import com.apollographql.cache.normalized.memory.MemoryCacheFactory
 import com.apollographql.cache.normalized.sql.SqlNormalizedCacheFactory
 import com.imashnake.animite.api.anilist.cache.Cache.cache
@@ -62,7 +63,8 @@ fun createApolloHttpClient(): ApolloClient {
  * details from [PreferencesRepository].
  */
 fun createAuthenticatedApolloHttpClient(
-    preferencesRepository: PreferencesRepository
+    preferencesRepository: PreferencesRepository,
+    isDebugBuild: Boolean,
 ): ApolloClient {
     val httpInterceptor = object : HttpInterceptor {
         override suspend fun intercept(
@@ -84,7 +86,9 @@ fun createAuthenticatedApolloHttpClient(
         .serverUrl(BaseUrl)
         .addHttpInterceptor(httpInterceptor)
         .addHttpInterceptor(aniListRefererInterceptor)
-        .addHttpInterceptor(LoggingInterceptor(LoggingInterceptor.Level.BODY))
+        .addHttpInterceptor(
+            LoggingInterceptor(if (isDebugBuild) Level.BODY else Level.NONE)
+        )
         .cache(cacheFactory)
         .build()
 }

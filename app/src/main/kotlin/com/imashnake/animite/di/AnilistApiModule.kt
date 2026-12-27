@@ -1,6 +1,7 @@
 package com.imashnake.animite.di
 
 import com.apollographql.apollo.ApolloClient
+import com.imashnake.animite.BuildConfig
 import com.imashnake.animite.api.anilist.AnilistMediaRepository
 import com.imashnake.animite.api.anilist.AnilistSearchRepository
 import com.imashnake.animite.api.anilist.AnilistUserRepository
@@ -29,7 +30,10 @@ object AnilistApiModule {
     fun provideAuthorizedApolloClient(
         preferencesRepository: PreferencesRepository
     ): ApolloClient {
-        return createAuthenticatedApolloHttpClient(preferencesRepository)
+        return createAuthenticatedApolloHttpClient(
+            preferencesRepository = preferencesRepository,
+            isDebugBuild = BuildConfig.DEBUG
+        )
     }
 
     @Provides
