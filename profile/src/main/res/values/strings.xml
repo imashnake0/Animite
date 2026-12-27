@@ -5,6 +5,9 @@
 
     <string name="refresh">Refresh</string>
 
+    <string name="anilist">Anilist</string>
+    <string name="log_in">Log in</string>
+
     <string name="log_out">Log out</string>
     <string name="log_out_confirmation">Are you sure you want to log out?</string>
     <string name="dismiss">Dismiss</string>

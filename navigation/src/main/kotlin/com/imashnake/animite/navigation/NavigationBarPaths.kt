@@ -148,7 +148,7 @@ enum class NavigationBarPaths(
                 if (it != null) {
                     AsyncImage(
                         model = it,
-                        contentDescription = "Avatar",
+                        contentDescription = stringResource(R.string.avatar),
                         modifier = Modifier
                             .size(24.dp)
                             .clip(CircleShape)

@@ -217,7 +217,7 @@ fun ProfileScreen(
                                         )
                                         AsyncImage(
                                             model = crossfadeModel(avatar),
-                                            contentDescription = "Avatar",
+                                            contentDescription = stringResource(navigationR.string.avatar),
                                             modifier = Modifier
                                                 .align(Alignment.BottomStart)
                                                 .padding(start = LocalPaddings.current.large)
@@ -524,7 +524,7 @@ private fun LogOutDialog(
         icon = {
             Icon(
                 imageVector = Icons.AutoMirrored.Rounded.ExitToApp,
-                contentDescription = "Log out",
+                contentDescription = stringResource(R.string.log_out),
                 tint = MaterialTheme.colorScheme.error,
             )
         },

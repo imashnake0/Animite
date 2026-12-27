@@ -141,4 +141,6 @@
     <string name="rereading">Rereading</string>
     <string name="plan_to_read">Plan to read</string>
     <string name="unknown">Unknown</string>
+
+    <string name="episode">Episode</string>
 </resources>

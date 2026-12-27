@@ -1635,7 +1635,7 @@ private fun MediaStreamingEpisode(
             ) {
                 AsyncImage(
                     model = crossfadeModel(thumbnail),
-                    contentDescription = "streaming episode",
+                    contentDescription = stringResource(R.string.episode),
                     contentScale = ContentScale.Crop,
                     alignment = Alignment.Center,
                     modifier = Modifier.fillMaxWidth()

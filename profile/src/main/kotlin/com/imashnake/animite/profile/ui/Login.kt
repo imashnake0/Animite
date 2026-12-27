@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import com.imashnake.animite.core.ui.LocalPaddings
@@ -34,12 +35,12 @@ fun Login(modifier: Modifier = Modifier) {
         Row(Modifier.wrapContentWidth()) {
             Icon(
                 imageVector = ImageVector.vectorResource(R.drawable.ic_anilist),
-                contentDescription = "AniList icon",
+                contentDescription = stringResource(R.string.anilist),
                 tint = Color.Unspecified,
                 modifier = Modifier.size(24.dp)
             )
             Text(
-                text = "Log in",
+                text = stringResource(R.string.log_in),
                 modifier = Modifier
                     .align(Alignment.CenterVertically)
                     .padding(start = LocalPaddings.current.tiny)
