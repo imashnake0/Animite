@@ -40,7 +40,7 @@ class AnilistSearchRepository(
             )
             .fetchPolicy(FetchPolicy.CacheAndNetwork)
             .toFlow()
-            .filter { it.exception == null }
+            .filter { it.exception == null || it.isLast }
             .asResult {
                 it.page!!.media.orEmpty().filterNotNull().map { query ->
                     Media.Medium(query.mediaMedium, language)

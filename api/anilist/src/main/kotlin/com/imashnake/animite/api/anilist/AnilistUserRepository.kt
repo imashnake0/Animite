@@ -6,7 +6,6 @@ import com.apollographql.cache.normalized.FetchPolicy
 import com.apollographql.cache.normalized.api.CacheKey
 import com.apollographql.cache.normalized.apolloStore
 import com.apollographql.cache.normalized.fetchPolicy
-import com.apollographql.cache.normalized.writeToCacheAsynchronously
 import com.imashnake.animite.api.anilist.fragment.MediaFavourite
 import com.imashnake.animite.api.anilist.fragment.MediaFavouriteImpl
 import com.imashnake.animite.api.anilist.sanitize.media.Media
@@ -42,7 +41,7 @@ class AnilistUserRepository(
                 } else FetchPolicy.CacheFirst
             )
             .toFlow()
-            .filter { it.exception == null }
+            .filter { it.exception == null || it.isLast }
             .asResult { User(it.viewer?.user!!, language) }
     }
 
@@ -68,7 +67,7 @@ class AnilistUserRepository(
             } else FetchPolicy.CacheFirst
         )
         .toFlow()
-        .filter { it.exception == null }
+        .filter { it.exception == null || it.isLast }
         .asResult { User.MediaCollection(it, type, language, scoreFormat, mediaListOrder) }
     }
 

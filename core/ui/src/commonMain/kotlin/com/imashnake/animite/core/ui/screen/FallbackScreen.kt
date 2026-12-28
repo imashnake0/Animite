@@ -36,12 +36,7 @@ fun FallbackScreen(
         contentAlignment = Alignment.Center,
         modifier = modifier.fillMaxSize()
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(LocalPaddings.current.tiny)
-        ) {
-            FallbackMessage(message)
-        }
+        FallbackMessage(message)
     }
 }
 
@@ -51,7 +46,10 @@ fun FallbackMessage(
     message: String,
     modifier: Modifier = Modifier,
 ) {
-    Box(contentAlignment = Alignment.Center) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+    ) {
         val infiniteTransition = rememberInfiniteTransition()
         val angle by infiniteTransition.animateFloat(
             initialValue = 0f,
@@ -76,7 +74,6 @@ fun FallbackMessage(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             style = MaterialTheme.typography.labelLarge,
             textAlign = TextAlign.Center,
-            modifier = modifier,
         )
     }
 }

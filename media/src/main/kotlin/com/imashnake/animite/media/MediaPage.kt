@@ -168,6 +168,7 @@ import com.imashnake.animite.core.ui.ext.crossfadeModel
 import com.imashnake.animite.core.ui.ext.horizontalOnly
 import com.imashnake.animite.core.ui.layout.NestedScrollableContent
 import com.imashnake.animite.core.ui.layout.TranslucentStatusBarLayout
+import com.imashnake.animite.core.ui.screen.FallbackScreen
 import com.imashnake.animite.media.entry.FAVOURITE_COLOR
 import com.imashnake.animite.media.entry.UpdateEntryDialog
 import com.imashnake.animite.media.ext.icon
@@ -504,8 +505,12 @@ fun MediaPage(
                                     )
                                 }
 
-                                // TODO: Error state.
-                                is Resource.Error -> {}
+                                is Resource.Error -> {
+                                    FallbackScreen(
+                                        message = "Something went wrong!\n" + media.message.orEmpty(),
+                                        modifier = Modifier.background(MaterialTheme.colorScheme.background)
+                                    )
+                                }
                             }
                         }
 

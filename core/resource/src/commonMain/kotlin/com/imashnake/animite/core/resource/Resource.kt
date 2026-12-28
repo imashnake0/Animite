@@ -23,8 +23,11 @@ public sealed class Resource<T> private constructor(
 
         @OptIn(ExperimentalCoroutinesApi::class)
         public fun <T, R> Flow<Result<T>>.asResource(transform: (T) -> R): Flow<Resource<R>> = this
-            .mapLatest {
-                success(transform(it.getOrThrow()))
+            .mapLatest { data ->
+                data.fold(
+                    onSuccess = { success(transform(it)) },
+                    onFailure = { error(it.message.orEmpty()) },
+                )
             }
             .catch {
                 emit(error(it.message.orEmpty()))
