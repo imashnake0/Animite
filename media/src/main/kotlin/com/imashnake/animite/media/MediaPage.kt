@@ -69,6 +69,7 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.AppBarRow
 import androidx.compose.material3.AppBarRowScope
@@ -113,6 +114,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.ColorPainter
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType.Companion.Reject
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType.Companion.SegmentTick
@@ -158,6 +160,7 @@ import com.imashnake.animite.core.ui.component.BottomSheet
 import com.imashnake.animite.core.ui.component.CharacterCard
 import com.imashnake.animite.core.ui.component.Chip
 import com.imashnake.animite.core.ui.component.ChipFlowRow
+import com.imashnake.animite.core.ui.component.ConfirmButton
 import com.imashnake.animite.core.ui.component.LoadingMediaSmallRow
 import com.imashnake.animite.core.ui.component.MediaCard
 import com.imashnake.animite.core.ui.component.MediaSmallRow
@@ -168,11 +171,11 @@ import com.imashnake.animite.core.ui.ext.crossfadeModel
 import com.imashnake.animite.core.ui.ext.horizontalOnly
 import com.imashnake.animite.core.ui.layout.NestedScrollableContent
 import com.imashnake.animite.core.ui.layout.TranslucentStatusBarLayout
-import com.imashnake.animite.core.ui.screen.FallbackScreen
 import com.imashnake.animite.media.entry.FAVOURITE_COLOR
 import com.imashnake.animite.media.entry.UpdateEntryDialog
 import com.imashnake.animite.media.ext.icon
 import com.imashnake.animite.media.ext.res
+import com.imashnake.animite.media.ext.statusCode
 import com.imashnake.animite.media.ext.title
 import com.imashnake.animite.navigation.ExploreRoute
 import com.imashnake.animite.navigation.SharedContentKey
@@ -269,7 +272,11 @@ fun MediaPage(
     MaterialTheme(
         colorScheme = animateColorScheme(
             rememberColorSchemeFor(
-                color = if (media is Resource.Success) media.data?.color?.toColorInt() else null,
+                color = when(media) {
+                    is Resource.Success -> media.data?.color?.toColorInt()
+                    is Resource.Error -> MaterialTheme.colorScheme.error.toArgb()
+                    is Resource.Loading -> null
+                },
                 useDarkTheme = useDarkTheme,
                 isAmoled = isAmoled
             ),
@@ -480,7 +487,8 @@ fun MediaPage(
                                     )
                                 }
 
-                                is Resource.Loading -> {
+                                is Resource.Loading,
+                                is Resource.Error -> {
                                     BannerLayout(
                                         banner = { bannerModifier ->
                                             Box(
@@ -502,13 +510,6 @@ fun MediaPage(
                                             bottom = LocalPaddings.current.large +
                                                     insetPaddingValues.calculateBottomPadding()
                                         )
-                                    )
-                                }
-
-                                is Resource.Error -> {
-                                    FallbackScreen(
-                                        message = "Something went wrong!\n" + media.message.orEmpty(),
-                                        modifier = Modifier.background(MaterialTheme.colorScheme.background)
                                     )
                                 }
                             }
@@ -560,6 +561,23 @@ fun MediaPage(
                                 )
                             )
                         }
+                    }
+
+                    AnimatedVisibility(
+                        visible = !isTransitionActive && media is Resource.Error,
+                        enter = fadeIn(tween(delayMillis = 300)) + slideInVertically(tween(delayMillis = 300)) { it / 2 },
+                        exit = fadeOut() + slideOutVertically { it / 2 },
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .renderInSharedTransitionScopeOverlay(zIndexInOverlay = 1f)
+                    ) {
+                        val throwable = media.throwable ?: Throwable("")
+                        ErrorMessage(
+                            code = throwable.statusCode,
+                            title = stringResource(throwable.title),
+                            message = throwable.message,
+                            onRetry = { viewModel.refresh { isRefreshing = it } }
+                        )
                     }
 
                     AnimatedVisibility(
@@ -939,6 +957,64 @@ fun MediaPage(
 
     BackHandler(enabled = zoomableMediaImage != null) {
         setZoomableMediaImage(null)
+    }
+}
+
+@Composable
+private fun ErrorMessage(
+    code: Int?,
+    title: String,
+    message: String?,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(LocalPaddings.current.small),
+        modifier = modifier
+            .navigationBarsPadding()
+            .padding(horizontal = LocalPaddings.current.medium)
+            .clip(RoundedCornerShape(24.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .padding(LocalPaddings.current.large)
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(LocalPaddings.current.small),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            AnimatedVisibility(code != null) {
+                Text(
+                    text = code.toString(),
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    style = MaterialTheme.typography.titleLarge,
+                )
+            }
+
+            AnimatedContent(title) {
+                Text(
+                    text = it,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    style = MaterialTheme.typography.titleLarge,
+                )
+            }
+        }
+
+        AnimatedContent(message) {
+            Text(
+                text = it.orEmpty(),
+                color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.74f),
+                style = MaterialTheme.typography.bodyMedium,
+                maxLines = 6
+            )
+        }
+
+        Spacer(Modifier.size(LocalPaddings.current.small))
+
+        ConfirmButton(
+            imageVector = Icons.Rounded.Refresh,
+            text = stringResource(R.string.retry),
+            onClick = onRetry,
+            modifier = Modifier.align(Alignment.CenterHorizontally)
+        )
     }
 }
 
@@ -1903,7 +1979,7 @@ private fun LoadingMediaGenres(modifier: Modifier = Modifier) {
                 maxLines = 1,
                 modifier = Modifier
                     .clip(CircleShape)
-                    .background(MaterialTheme.colorScheme.primaryContainer.copy(0.2f))
+                    .background(MaterialTheme.colorScheme.primary.copy(0.2f))
                     .padding(horizontal = LocalPaddings.current.small)
             )
         }
