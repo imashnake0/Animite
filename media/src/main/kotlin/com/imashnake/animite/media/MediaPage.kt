@@ -984,7 +984,7 @@ private fun ErrorMessage(
             AnimatedVisibility(code != null) {
                 Text(
                     text = code.toString(),
-                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.titleLarge,
                 )
             }
