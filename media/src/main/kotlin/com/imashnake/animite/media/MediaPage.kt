@@ -1007,7 +1007,7 @@ private fun ErrorMessage(
             )
         }
 
-        Spacer(Modifier.size(LocalPaddings.current.small))
+        Spacer(Modifier.size(LocalPaddings.current.tiny))
 
         ConfirmButton(
             imageVector = Icons.Rounded.Refresh,
