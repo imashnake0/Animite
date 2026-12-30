@@ -32,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalConfiguration
@@ -61,11 +62,13 @@ import com.imashnake.animite.core.ui.layout.TranslucentStatusBarLayout
 import com.imashnake.animite.media.MediaPage
 import com.imashnake.animite.media.ext.icon
 import com.imashnake.animite.media.ext.res
+import com.imashnake.animite.media.rememberColorSchemeFor
 import com.imashnake.animite.navigation.ExploreRoute
 import com.imashnake.animite.navigation.SharedContentKey
 import com.imashnake.animite.navigation.SharedContentKey.Component.Card
 import com.imashnake.animite.navigation.SharedContentKey.Component.Image
 import com.imashnake.animite.navigation.SharedContentKey.Component.Page
+import com.materialkolor.ktx.animateColorScheme
 import org.jetbrains.compose.resources.stringResource
 import com.imashnake.animite.navigation.R as navigationR
 
@@ -148,19 +151,32 @@ fun AnimeScreen(
                                             )
                                         }
                                     }
-                                    is Resource.Loading -> {
-                                        LoadingMediaSmallRow(
-                                            count = 10,
-                                            imageHeight = 200.dp,
-                                            cardWidth = 140.dp,
-                                            contentPadding = PaddingValues(
-                                                horizontal = LocalPaddings.current.large,
-                                                vertical = LocalPaddings.current.large / 2,
-                                            ) + insetAndNavigationPaddingValues.horizontalOnly
-                                        )
+
+                                    is Resource.Loading,
+                                    is Resource.Error -> {
+                                        MaterialTheme(
+                                            colorScheme = animateColorScheme(
+                                                rememberColorSchemeFor(
+                                                    color = when(it) {
+                                                        is Resource.Error -> MaterialTheme.colorScheme.error.toArgb()
+                                                        is Resource.Loading -> null
+                                                    },
+                                                    useDarkTheme = true,
+                                                    isAmoled = true
+                                                ),
+                                            )
+                                        ) {
+                                            LoadingMediaSmallRow(
+                                                count = 10,
+                                                imageHeight = 200.dp,
+                                                cardWidth = 140.dp,
+                                                contentPadding = PaddingValues(
+                                                    horizontal = LocalPaddings.current.large,
+                                                    vertical = LocalPaddings.current.large / 2,
+                                                ) + insetAndNavigationPaddingValues.horizontalOnly
+                                            )
+                                        }
                                     }
-                                    // TODO: Show error UI.
-                                    is Resource.Error -> {}
                                 }
                             }
                         }
