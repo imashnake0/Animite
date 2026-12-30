@@ -143,4 +143,13 @@
     <string name="unknown">Unknown</string>
 
     <string name="episode">Episode</string>
+
+    <string name="connection_error">No connection</string>
+
+    <string name="not_found">Not found</string>
+    <string name="too_many_requests">Too many requests</string>
+    <string name="server_error">Server error</string>
+    <string name="generic_error">Something went wrong</string>
+
+    <string name="retry">Retry</string>
 </resources>

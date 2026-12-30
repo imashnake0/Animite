@@ -51,7 +51,7 @@ class AnilistMediaRepository(
             } else FetchPolicy.CacheFirst
         )
         .toFlow()
-        .filter { it.exception == null }
+        .filter { it.exception == null || it.isLast }
         .asResult {
             MediaList(
                 list = it.page?.media.orEmpty().filterNotNull().map { query ->
@@ -98,7 +98,7 @@ class AnilistMediaRepository(
             } else FetchPolicy.NetworkFirst
         )
         .toFlow()
-        .filter { it.exception == null }
+        .filter { it.exception == null || it.isLast }
         .asResult { data ->
             Page(
                 list = data.page!!.media.orEmpty().filterNotNull().map { query ->
@@ -130,7 +130,7 @@ class AnilistMediaRepository(
             } else FetchPolicy.CacheFirst
         )
         .watch()
-        .filter { it.exception == null }
+        .filter { it.exception == null || it.isLast }
         .asResult { Media(it.media!!, scoreFormat, language) }
     }
 

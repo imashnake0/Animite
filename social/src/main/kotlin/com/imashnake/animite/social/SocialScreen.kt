@@ -12,8 +12,6 @@ import com.imashnake.animite.core.ui.screen.FallbackScreen
 fun SocialScreen() {
     FallbackScreen(
         message = stringResource(R.string.coming_soon_social),
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+        modifier = Modifier.background(MaterialTheme.colorScheme.background)
     )
 }
