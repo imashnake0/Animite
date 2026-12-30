@@ -565,7 +565,8 @@ fun MediaPage(
 
                     AnimatedVisibility(
                         visible = !isTransitionActive && media is Resource.Error,
-                        enter = fadeIn(tween(delayMillis = 300)) + slideInVertically(tween(delayMillis = 300)) { it / 2 },
+                        enter = fadeIn(tween(delayMillis = 300)) +
+                                slideInVertically(tween(delayMillis = 300)) { it / 2 },
                         exit = fadeOut() + slideOutVertically { it / 2 },
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
