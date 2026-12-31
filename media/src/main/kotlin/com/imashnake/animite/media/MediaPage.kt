@@ -219,7 +219,6 @@ fun MediaPage(
     isAmoled: Boolean,
     zoomableMediaImage: String?,
     setZoomableMediaImage: (imageUrl: String?) -> Unit,
-    setSearchFabColor: (Color) -> Unit,
     sharedTransitionScope: SharedTransitionScope,
     animatedVisibilityScope: AnimatedVisibilityScope,
     contentWindowInsets: WindowInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout),
@@ -280,11 +279,6 @@ fun MediaPage(
             isAmoled = isAmoled
         )
     ) {
-        val primary = MaterialTheme.colorScheme.primary
-        LaunchedEffect(primary) {
-            setSearchFabColor(primary)
-        }
-
         var isRefreshing by remember { mutableStateOf(false) }
         val pullToRefreshState = rememberPullToRefreshState()
 

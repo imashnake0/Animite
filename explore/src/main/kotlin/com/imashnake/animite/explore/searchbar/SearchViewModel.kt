@@ -83,10 +83,6 @@ class SearchViewModel @Inject constructor(
         savedStateHandle[QUERY] = query
     }
 
-    fun setSearchFabColor(color: Color) {
-        searchFabColor.value = color
-    }
-
     companion object {
         const val QUERY = "query"
     }
