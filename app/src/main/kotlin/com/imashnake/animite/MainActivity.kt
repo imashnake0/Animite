@@ -208,6 +208,8 @@ fun MainScreen(
                         AnimeScreen(
                             onNavigateToMediaItem = navController::navigate,
                             onNavigateToExplore = navController::navigate,
+                            useDarkTheme = useDarkTheme,
+                            isAmoled = isAmoled,
                             scrollState = animeScrollState,
                             sharedTransitionScope = this@SharedTransitionLayout,
                             animatedVisibilityScope = this,
@@ -222,6 +224,8 @@ fun MainScreen(
                             onNavigateToMediaItem = navController::navigate,
                             onNavigateToExplore = navController::navigate,
                             scrollState = mangaScrollState,
+                            useDarkTheme = useDarkTheme,
+                            isAmoled = isAmoled,
                             sharedTransitionScope = this@SharedTransitionLayout,
                             animatedVisibilityScope = this,
                         )

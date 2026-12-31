@@ -25,3 +25,5 @@ val Throwable.statusCode get() = when(this) {
     is ApolloHttpException -> this.statusCode
     else -> null
 }
+
+fun Throwable?.orDefault() = this ?: Throwable("null")
