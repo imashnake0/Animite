@@ -219,8 +219,11 @@ fun MangaScreen(
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
                             .padding(
-                                bottom = if (isPortrait) dimensionResource(navigationR.dimen.navigation_bar_height) else ZERO +
-                                        LocalPaddings.current.medium
+                                bottom = if (isPortrait) {
+                                    dimensionResource(navigationR.dimen.navigation_bar_height)
+                                } else {
+                                    ZERO
+                                } + LocalPaddings.current.medium
                             )
                     )
                 }
