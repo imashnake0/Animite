@@ -45,13 +45,14 @@ include(
     ":core:model",
     ":core:resource",
     ":core:ui",
+    ":explore",
+    ":macrobenchmark",
     ":manga",
     ":media",
     ":navigation",
     ":profile",
     ":settings",
     ":social",
-    ":explore"
 )
 
 android {
