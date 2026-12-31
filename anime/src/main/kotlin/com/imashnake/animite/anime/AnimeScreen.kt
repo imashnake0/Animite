@@ -87,11 +87,11 @@ import com.imashnake.animite.navigation.R as navigationR
 fun AnimeScreen(
     onNavigateToMediaItem: (MediaPage) -> Unit,
     onNavigateToExplore: (ExploreRoute) -> Unit,
+    scrollState: ScrollState = rememberScrollState(),
     useDarkTheme: Boolean,
     isAmoled: Boolean,
     sharedTransitionScope: SharedTransitionScope,
     animatedVisibilityScope: AnimatedVisibilityScope,
-    scrollState: ScrollState = rememberScrollState(),
     contentWindowInsets: WindowInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout),
     viewModel: AnimeViewModel = hiltViewModel(),
 ) {
@@ -202,42 +202,38 @@ fun AnimeScreen(
                 )
             }
 
-            with(sharedTransitionScope) {
-                AnimatedVisibility(
-                    visible = !sharedTransitionScope.isTransitionActive && lists.any { it is Resource.Error },
-                    enter = fadeIn(tween(delayMillis = 300)) +
-                            slideInVertically(tween(delayMillis = 300)) { it / 2 },
-                    exit = fadeOut() + slideOutVertically { it / 2 },
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .renderInSharedTransitionScopeOverlay(zIndexInOverlay = 1f)
+            AnimatedVisibility(
+                visible = !sharedTransitionScope.isTransitionActive && lists.any { it is Resource.Error },
+                enter = fadeIn(tween(durationMillis = 500)) +
+                        slideInVertically(tween(durationMillis = 500)) { it / 2 },
+                exit = fadeOut() + slideOutVertically { it / 2 },
+                modifier = Modifier.align(Alignment.BottomCenter)
+            ) {
+                MaterialTheme(
+                    colorScheme = rememberColorSchemeFor(
+                        color = MaterialTheme.colorScheme.error.toArgb(),
+                        useDarkTheme = useDarkTheme,
+                        isAmoled = isAmoled
+                    )
                 ) {
-                    MaterialTheme(
-                        colorScheme = rememberColorSchemeFor(
-                            color = MaterialTheme.colorScheme.error.toArgb(),
-                            useDarkTheme = useDarkTheme,
-                            isAmoled = isAmoled
-                        )
-                    ) {
-                        // TODO: This chooses the first error, we need to somehow let all errors propagate.
-                        val throwable =
-                            lists.firstOrNull { it is Resource.Error }?.throwable.orDefault()
+                    // TODO: This chooses the first error, we need to somehow let all errors propagate.
+                    val throwable =
+                        lists.firstOrNull { it is Resource.Error }?.throwable.orDefault()
 
-                        ErrorMessage(
-                            code = throwable.statusCode,
-                            title = stringResource(throwable.title),
-                            message = throwable.message,
-                            onRetry = { viewModel.refresh { isRefreshing = it } },
-                            modifier = Modifier
-                                .align(Alignment.BottomCenter)
-                                .padding(
-                                    bottom = if (LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT) {
-                                        dimensionResource(navigationR.dimen.navigation_bar_height)
-                                    } else ZERO
-                                )
-                                .padding(bottom = LocalPaddings.current.medium)
-                        )
-                    }
+                    ErrorMessage(
+                        code = throwable.statusCode,
+                        title = stringResource(throwable.title),
+                        message = throwable.message,
+                        onRetry = { viewModel.refresh { isRefreshing = it } },
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(
+                                bottom = if (LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT) {
+                                    dimensionResource(navigationR.dimen.navigation_bar_height)
+                                } else ZERO
+                            )
+                            .padding(bottom = LocalPaddings.current.medium)
+                    )
                 }
             }
         }
