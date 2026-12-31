@@ -29,7 +29,9 @@ android {
         release {
             optimization { enable = true }
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName(
+                if (System.getenv("Animite") == "true") "release" else "debug"
+            )
         }
         create("benchmark") {
             initWith(buildTypes.getByName("release"))
