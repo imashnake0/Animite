@@ -44,6 +44,7 @@ dependencies {
     implementation(libs.kotlinx.collectionsImmutable)
 
     // Compose
+    implementation(libs.compose.animation)
     implementation(libs.compose.components.resources)
     implementation(libs.compose.foundation)
     implementation(libs.compose.material3)

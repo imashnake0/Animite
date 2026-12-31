@@ -174,6 +174,7 @@ import com.imashnake.animite.core.ui.layout.TranslucentStatusBarLayout
 import com.imashnake.animite.media.entry.FAVOURITE_COLOR
 import com.imashnake.animite.media.entry.UpdateEntryDialog
 import com.imashnake.animite.media.ext.icon
+import com.imashnake.animite.media.ext.orDefault
 import com.imashnake.animite.media.ext.res
 import com.imashnake.animite.media.ext.statusCode
 import com.imashnake.animite.media.ext.title
@@ -572,7 +573,7 @@ fun MediaPage(
                             .align(Alignment.BottomCenter)
                             .renderInSharedTransitionScopeOverlay(zIndexInOverlay = 1f)
                     ) {
-                        val throwable = media.throwable ?: Throwable("")
+                        val throwable = media.throwable.orDefault()
                         ErrorMessage(
                             code = throwable.statusCode,
                             title = stringResource(throwable.title),
@@ -962,7 +963,7 @@ fun MediaPage(
 }
 
 @Composable
-private fun ErrorMessage(
+fun ErrorMessage(
     code: Int?,
     title: String,
     message: String?,
@@ -978,10 +979,7 @@ private fun ErrorMessage(
             .background(MaterialTheme.colorScheme.surfaceContainer)
             .padding(LocalPaddings.current.large)
     ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(LocalPaddings.current.small),
-            modifier = Modifier.fillMaxWidth()
-        ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(LocalPaddings.current.small)) {
             AnimatedVisibility(code != null) {
                 Text(
                     text = code.toString(),

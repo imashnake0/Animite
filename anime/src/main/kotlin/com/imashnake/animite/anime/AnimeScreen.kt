@@ -2,11 +2,14 @@ package com.imashnake.animite.anime
 
 import android.content.res.Configuration
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
@@ -15,6 +18,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.union
@@ -30,6 +34,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.toArgb
@@ -52,6 +57,7 @@ import com.imashnake.animite.banner.BannerLayout
 import com.imashnake.animite.banner.MountFuji
 import com.imashnake.animite.core.resource.Resource
 import com.imashnake.animite.core.ui.LocalPaddings
+import com.imashnake.animite.core.ui.Paddings.Companion.ZERO
 import com.imashnake.animite.core.ui.component.Chip
 import com.imashnake.animite.core.ui.component.EmptyChip
 import com.imashnake.animite.core.ui.component.LoadingMediaSmallRow
@@ -59,9 +65,13 @@ import com.imashnake.animite.core.ui.component.MediaCard
 import com.imashnake.animite.core.ui.component.MediaSmallRow
 import com.imashnake.animite.core.ui.ext.horizontalOnly
 import com.imashnake.animite.core.ui.layout.TranslucentStatusBarLayout
+import com.imashnake.animite.media.ErrorMessage
 import com.imashnake.animite.media.MediaPage
 import com.imashnake.animite.media.ext.icon
+import com.imashnake.animite.media.ext.orDefault
 import com.imashnake.animite.media.ext.res
+import com.imashnake.animite.media.ext.statusCode
+import com.imashnake.animite.media.ext.title
 import com.imashnake.animite.media.rememberColorSchemeFor
 import com.imashnake.animite.navigation.ExploreRoute
 import com.imashnake.animite.navigation.SharedContentKey
@@ -77,6 +87,8 @@ import com.imashnake.animite.navigation.R as navigationR
 fun AnimeScreen(
     onNavigateToMediaItem: (MediaPage) -> Unit,
     onNavigateToExplore: (ExploreRoute) -> Unit,
+    useDarkTheme: Boolean,
+    isAmoled: Boolean,
     sharedTransitionScope: SharedTransitionScope,
     animatedVisibilityScope: AnimatedVisibilityScope,
     scrollState: ScrollState = rememberScrollState(),
@@ -161,8 +173,8 @@ fun AnimeScreen(
                                                         is Resource.Error -> MaterialTheme.colorScheme.error.toArgb()
                                                         is Resource.Loading -> null
                                                     },
-                                                    useDarkTheme = true,
-                                                    isAmoled = true
+                                                    useDarkTheme = useDarkTheme,
+                                                    isAmoled = isAmoled
                                                 ),
                                             )
                                         ) {
@@ -188,6 +200,45 @@ fun AnimeScreen(
                     ),
                     verticalArrangement = Arrangement.spacedBy(0.dp)
                 )
+            }
+
+            with(sharedTransitionScope) {
+                AnimatedVisibility(
+                    visible = !sharedTransitionScope.isTransitionActive && lists.any { it is Resource.Error },
+                    enter = fadeIn(tween(delayMillis = 300)) +
+                            slideInVertically(tween(delayMillis = 300)) { it / 2 },
+                    exit = fadeOut() + slideOutVertically { it / 2 },
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .renderInSharedTransitionScopeOverlay(zIndexInOverlay = 1f)
+                ) {
+                    MaterialTheme(
+                        colorScheme = rememberColorSchemeFor(
+                            color = MaterialTheme.colorScheme.error.toArgb(),
+                            useDarkTheme = useDarkTheme,
+                            isAmoled = isAmoled
+                        )
+                    ) {
+                        // TODO: This chooses the first error, we need to somehow let all errors propagate.
+                        val throwable =
+                            lists.firstOrNull { it is Resource.Error }?.throwable.orDefault()
+
+                        ErrorMessage(
+                            code = throwable.statusCode,
+                            title = stringResource(throwable.title),
+                            message = throwable.message,
+                            onRetry = { viewModel.refresh { isRefreshing = it } },
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .padding(
+                                    bottom = if (LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT) {
+                                        dimensionResource(navigationR.dimen.navigation_bar_height)
+                                    } else ZERO
+                                )
+                                .padding(bottom = LocalPaddings.current.medium)
+                        )
+                    }
+                }
             }
         }
     }
