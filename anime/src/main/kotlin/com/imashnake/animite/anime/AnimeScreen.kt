@@ -219,7 +219,8 @@ fun AnimeScreen(
                     // TODO: This chooses the first error, we need to somehow let all errors propagate.
                     val throwable =
                         lists.firstOrNull { it is Resource.Error }?.throwable.orDefault()
-
+                    val isPortrait = LocalConfiguration.current.orientation ==
+                            Configuration.ORIENTATION_PORTRAIT
                     ErrorMessage(
                         code = throwable.statusCode,
                         title = stringResource(throwable.title),
@@ -228,11 +229,9 @@ fun AnimeScreen(
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
                             .padding(
-                                bottom = if (LocalConfiguration.current.orientation == Configuration.ORIENTATION_PORTRAIT) {
-                                    dimensionResource(navigationR.dimen.navigation_bar_height)
-                                } else ZERO
+                                bottom = if (isPortrait) dimensionResource(navigationR.dimen.navigation_bar_height) else ZERO +
+                                        LocalPaddings.current.medium
                             )
-                            .padding(bottom = LocalPaddings.current.medium)
                     )
                 }
             }
