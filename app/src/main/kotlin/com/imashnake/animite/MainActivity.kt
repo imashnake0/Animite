@@ -81,12 +81,11 @@ private const val TAG = "MainActivity"
 class MainActivity : ComponentActivity() {
     private val settingsViewModel: SettingsViewModel by viewModels()
     private val profileViewModel: ProfileViewModel by viewModels()
-    var showSplashScreen = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        installSplashScreen().setKeepOnScreenCondition { showSplashScreen }
+        installSplashScreen()
         enableEdgeToEdge()
         setContent {
             val fontFamilyResolver = LocalFontFamilyResolver.current
@@ -96,7 +95,6 @@ class MainActivity : ComponentActivity() {
                 } catch (e: Exception) {
                     Log.e(TAG, "onCreate: Failed to load font: ${e.cause}: ${e.message}")
                 }
-                showSplashScreen = false
             }
 
             val theme by settingsViewModel.theme.collectAsState(initial = Theme.DEVICE_THEME.name)
