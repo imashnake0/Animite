@@ -98,8 +98,8 @@ import com.imashnake.animite.core.ui.ext.copy
 import com.imashnake.animite.core.ui.ext.crossfadeModel
 import com.imashnake.animite.core.ui.ext.horizontalOnly
 import com.imashnake.animite.core.ui.ext.maxHeight
+import com.imashnake.animite.core.ui.ext.rememberColorSchemeFor
 import com.imashnake.animite.media.MediaPage
-import com.imashnake.animite.media.rememberColorSchemeFor
 import com.imashnake.animite.profile.tabs.AboutTab
 import com.imashnake.animite.profile.tabs.FavouritesTab
 import com.imashnake.animite.profile.tabs.MediaTab

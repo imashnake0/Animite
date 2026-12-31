@@ -1,15 +1,32 @@
-package com.imashnake.animite.media
+package com.imashnake.animite.core.ui.ext
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-import com.imashnake.animite.media.ext.modify
 import com.materialkolor.PaletteStyle
+import com.materialkolor.ktx.blend
 import com.materialkolor.rememberDynamicColorScheme
 
-// TODO: Move this to core:ui and reuse in profile screen.
+fun ColorScheme.modify(useDarkTheme: Boolean, isAmoled: Boolean): ColorScheme {
+    when {
+        useDarkTheme -> copy(surfaceContainerHighest = surfaceContainerHighest.blend(background, 0.5f))
+        else -> copy(background = background.blend(primary, 0.05f))
+    }
+    if (isAmoled) {
+        val amoledColor = if (useDarkTheme) Color.Black else Color.White
+        val onAmoledColor = if (useDarkTheme) Color.White else Color.Black
+        return copy(
+            background = amoledColor,
+            onBackground = onAmoledColor,
+            surface = amoledColor,
+            onSurface = onAmoledColor,
+        )
+    }
+    return this
+}
+
 /**
  * Remembers a new Material3 [ColorScheme] based on the given color, or falls back to the default
  * color scheme.

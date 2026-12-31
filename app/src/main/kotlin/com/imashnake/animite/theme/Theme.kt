@@ -23,7 +23,7 @@ import com.imashnake.animite.core.ui.Paddings
 import com.imashnake.animite.core.ui.TimeContext
 import com.imashnake.animite.core.ui.produceTimeContext
 import com.imashnake.animite.core.ui.rememberDefaultPaddings
-import com.imashnake.animite.media.ext.modify
+import com.imashnake.animite.core.ui.ext.modify
 import com.materialkolor.PaletteStyle
 import com.materialkolor.ktx.animateColorScheme
 import com.materialkolor.rememberDynamicColorScheme

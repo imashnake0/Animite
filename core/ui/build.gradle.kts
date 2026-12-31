@@ -32,6 +32,7 @@ kotlin {
             implementation(libs.kotlinx.collectionsImmutable)
             implementation(libs.kotlinx.datetime)
 
+            implementation(libs.materialKolor)
         }
     }
 }

@@ -169,6 +169,7 @@ import com.imashnake.animite.core.ui.component.ToggleText
 import com.imashnake.animite.core.ui.ext.bannerParallax
 import com.imashnake.animite.core.ui.ext.crossfadeModel
 import com.imashnake.animite.core.ui.ext.horizontalOnly
+import com.imashnake.animite.core.ui.ext.rememberColorSchemeFor
 import com.imashnake.animite.core.ui.layout.NestedScrollableContent
 import com.imashnake.animite.core.ui.layout.TranslucentStatusBarLayout
 import com.imashnake.animite.media.entry.FAVOURITE_COLOR
@@ -183,8 +184,6 @@ import com.imashnake.animite.navigation.SharedContentKey
 import com.imashnake.animite.navigation.SharedContentKey.Component.Card
 import com.imashnake.animite.navigation.SharedContentKey.Component.Image
 import com.imashnake.animite.navigation.SharedContentKey.Component.Page
-import com.materialkolor.ktx.animateColorScheme
-import com.materialkolor.ktx.blend
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -271,16 +270,14 @@ fun MediaPage(
     var isUpdateEntryDialogVisible by rememberSaveable { mutableStateOf(false) }
 
     MaterialTheme(
-        colorScheme = animateColorScheme(
-            rememberColorSchemeFor(
-                color = when(media) {
-                    is Resource.Success -> media.data?.color?.toColorInt()
-                    is Resource.Error -> MaterialTheme.colorScheme.error.toArgb()
-                    is Resource.Loading -> null
-                },
-                useDarkTheme = useDarkTheme,
-                isAmoled = isAmoled
-            ),
+        colorScheme = rememberColorSchemeFor(
+            color = when (media) {
+                is Resource.Success -> media.data?.color?.toColorInt()
+                is Resource.Error -> MaterialTheme.colorScheme.error.toArgb()
+                is Resource.Loading -> null
+            },
+            useDarkTheme = useDarkTheme,
+            isAmoled = isAmoled
         )
     ) {
         val primary = MaterialTheme.colorScheme.primary
@@ -1548,9 +1545,7 @@ private fun MediaGenres(
     ChipFlowRow(
         chips = genres,
         onChipClick = onGenreClick,
-        chipColor = MaterialTheme.colorScheme.primaryContainer.blend(
-            MaterialTheme.colorScheme.onBackground, amount = 0.65f
-        ),
+        chipColor = MaterialTheme.colorScheme.onBackground,
         modifier = modifier.padding(contentPadding),
     )
 }

@@ -69,8 +69,6 @@ dependencies {
     implementation(libs.kotlinx.collectionsImmutable)
     implementation(libs.kotlinx.datetime)
 
-    implementation(libs.materialKolor)
-
     implementation(libs.saket.telephoto.zoomableImage)
     implementation(libs.saket.telephoto.flick)
     implementation(libs.saket.cascade)

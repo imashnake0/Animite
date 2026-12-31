@@ -64,6 +64,7 @@ import com.imashnake.animite.core.ui.component.LoadingMediaSmallRow
 import com.imashnake.animite.core.ui.component.MediaCard
 import com.imashnake.animite.core.ui.component.MediaSmallRow
 import com.imashnake.animite.core.ui.ext.horizontalOnly
+import com.imashnake.animite.core.ui.ext.rememberColorSchemeFor
 import com.imashnake.animite.core.ui.layout.TranslucentStatusBarLayout
 import com.imashnake.animite.media.ErrorMessage
 import com.imashnake.animite.media.MediaPage
@@ -72,7 +73,6 @@ import com.imashnake.animite.media.ext.orDefault
 import com.imashnake.animite.media.ext.res
 import com.imashnake.animite.media.ext.statusCode
 import com.imashnake.animite.media.ext.title
-import com.imashnake.animite.media.rememberColorSchemeFor
 import com.imashnake.animite.navigation.ExploreRoute
 import com.imashnake.animite.navigation.SharedContentKey
 import com.imashnake.animite.navigation.SharedContentKey.Component.Card
