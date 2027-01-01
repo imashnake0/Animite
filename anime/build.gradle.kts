@@ -61,8 +61,6 @@ dependencies {
     // Kotlin
     implementation(libs.kotlinx.datetime)
 
-    implementation(libs.materialKolor)
-
     implementation(libs.reorderable)
 }
 
