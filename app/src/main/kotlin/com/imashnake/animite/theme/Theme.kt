@@ -63,25 +63,25 @@ fun AnimiteTheme(
         DayPart.NIGHT -> Triple(0xFF001020, 0xFF112B3A, 0xFF112B3A)
     }
 
-    val staticColorScheme = rememberDynamicColorScheme(
-        seedColor = Color(stops.first),
-        primary = Color(stops.second),
-        secondary = Color(stops.third),
-        isDark = useDarkTheme,
-        isAmoled = isAmoled,
-        style = PaletteStyle.Vibrant,
-    )
-    val animiteColorScheme = remember(
-        useDarkTheme,
-        isAmoled,
-        dynamicColor,
-        stops,
-    ) {
-        when {
-            dynamicColor && useDarkTheme -> dynamicDarkColorScheme(context)
-            dynamicColor && !useDarkTheme -> dynamicLightColorScheme(context)
-            else -> staticColorScheme
-        }.modify(useDarkTheme, isAmoled)
+    val colorScheme = when {
+        dynamicColor -> remember(useDarkTheme, context) {
+            if (useDarkTheme)
+                dynamicDarkColorScheme(context)
+            else
+                dynamicLightColorScheme(context)
+        }
+        else -> rememberDynamicColorScheme(
+            seedColor = Color(stops.first),
+            primary = Color(stops.second),
+            secondary = Color(stops.third),
+            isDark = useDarkTheme,
+            isAmoled = isAmoled,
+            style = PaletteStyle.Vibrant,
+        )
+    }
+
+    val animiteColorScheme = remember(colorScheme, useDarkTheme, isAmoled) {
+        colorScheme.modify(useDarkTheme, isAmoled)
     }
 
     val animiteRippleTheme = RippleConfiguration(color = MaterialTheme.colorScheme.primary)
