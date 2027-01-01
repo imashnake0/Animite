@@ -64,7 +64,6 @@ import com.imashnake.animite.navigation.NavigationRail
 import com.imashnake.animite.navigation.ProfileRoute
 import com.imashnake.animite.navigation.SocialRoute
 import com.imashnake.animite.profile.ProfileScreen
-import com.imashnake.animite.profile.ProfileViewModel
 import com.imashnake.animite.profile.dev.ANILIST_AUTH_DEEPLINK
 import com.imashnake.animite.settings.SettingsPage
 import com.imashnake.animite.settings.SettingsViewModel
@@ -80,7 +79,6 @@ private const val TAG = "MainActivity"
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     private val settingsViewModel: SettingsViewModel by viewModels()
-    private val profileViewModel: ProfileViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -111,7 +109,7 @@ class MainActivity : ComponentActivity() {
 
             val dayHour by settingsViewModel.dayHour.collectAsState(initial = null)
 
-            val avatar by profileViewModel.viewerAvatar.collectAsState(initial = null)
+            val avatar by settingsViewModel.viewerAvatar.collectAsState(initial = null)
 
             AnimiteTheme(
                 paddings = rememberDefaultPaddings(Density.valueOf(density)),

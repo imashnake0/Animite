@@ -27,6 +27,8 @@ class SettingsViewModel @Inject constructor(
         .accessToken
         .map { !it.isNullOrEmpty() }
 
+    val viewerAvatar = preferencesRepository.viewerAvatar
+
     val theme = preferencesRepository.theme.filterNotNull()
     val useSystemColorScheme = preferencesRepository.useSystemColorScheme.filterNotNull()
     val isAmoled = preferencesRepository.isAmoled.filterNotNull()
