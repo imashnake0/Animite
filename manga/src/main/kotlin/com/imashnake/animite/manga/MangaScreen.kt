@@ -69,7 +69,6 @@ import com.imashnake.animite.navigation.SharedContentKey
 import com.imashnake.animite.navigation.SharedContentKey.Component.Card
 import com.imashnake.animite.navigation.SharedContentKey.Component.Image
 import com.imashnake.animite.navigation.SharedContentKey.Component.Page
-import com.materialkolor.ktx.animateColorScheme
 import org.jetbrains.compose.resources.stringResource
 import com.imashnake.animite.navigation.R as navigationR
 
@@ -129,8 +128,8 @@ fun MangaScreen(
                             ) {
                                 when (it) {
                                     is Resource.Success -> {
-                                        val mangaRow = resource.data
-                                        if (mangaRow?.mediaList?.list?.isNotEmpty() == true) {
+                                        val mangaRow = it.data
+                                        if (mangaRow.mediaList.list.isNotEmpty()) {
                                             MangaRow(
                                                 index = index,
                                                 title = stringResource(mangaRow.title),
@@ -154,18 +153,23 @@ fun MangaScreen(
                                             )
                                         }
                                     }
-                                    is Resource.Loading,
+                                    is Resource.Loading -> {
+                                        LoadingMediaSmallRow(
+                                            count = 10,
+                                            imageHeight = 200.dp,
+                                            cardWidth = 140.dp,
+                                            contentPadding = PaddingValues(
+                                                horizontal = LocalPaddings.current.large,
+                                                vertical = LocalPaddings.current.large / 2,
+                                            ) + insetAndNavigationPaddingValues.horizontalOnly
+                                        )
+                                    }
                                     is Resource.Error -> {
                                         MaterialTheme(
-                                            colorScheme = animateColorScheme(
-                                                rememberColorSchemeFor(
-                                                    color = when(it) {
-                                                        is Resource.Error -> MaterialTheme.colorScheme.error.toArgb()
-                                                        is Resource.Loading -> null
-                                                    },
-                                                    useDarkTheme = useDarkTheme,
-                                                    isAmoled = isAmoled
-                                                ),
+                                            colorScheme = rememberColorSchemeFor(
+                                                color =  MaterialTheme.colorScheme.error.toArgb(),
+                                                useDarkTheme = useDarkTheme,
+                                                isAmoled = isAmoled
                                             )
                                         ) {
                                             LoadingMediaSmallRow(
