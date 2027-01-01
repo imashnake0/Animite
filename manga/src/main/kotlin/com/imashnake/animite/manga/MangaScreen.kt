@@ -167,7 +167,7 @@ fun MangaScreen(
                                     is Resource.Error -> {
                                         MaterialTheme(
                                             colorScheme = rememberColorSchemeFor(
-                                                color =  MaterialTheme.colorScheme.error.toArgb(),
+                                                color = MaterialTheme.colorScheme.error.toArgb(),
                                                 useDarkTheme = useDarkTheme,
                                                 isAmoled = isAmoled
                                             )
