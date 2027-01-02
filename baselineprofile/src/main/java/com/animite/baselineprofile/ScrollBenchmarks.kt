@@ -2,7 +2,9 @@ package com.animite.baselineprofile
 
 import androidx.benchmark.macro.BaselineProfileMode
 import androidx.benchmark.macro.CompilationMode
+import androidx.benchmark.macro.ExperimentalMetricApi
 import androidx.benchmark.macro.FrameTimingMetric
+import androidx.benchmark.macro.TraceSectionMetric
 import androidx.benchmark.macro.junit4.MacrobenchmarkRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
@@ -27,10 +29,14 @@ class ScrollBenchmarks {
     fun scrollCompilationBaselineProfiles() =
         benchmark(CompilationMode.Partial(BaselineProfileMode.Require))
 
+    @OptIn(ExperimentalMetricApi::class)
     private fun benchmark(compilationMode: CompilationMode) {
         rule.measureRepeated(
             packageName = "com.imashnake.animite",
-            metrics = listOf(FrameTimingMetric()),
+            metrics = listOf(
+                FrameTimingMetric(),
+                TraceSectionMetric("Recomposer:recompose", TraceSectionMetric.Mode.Sum),
+            ),
             compilationMode = compilationMode,
             iterations = 10,
             setupBlock = {
