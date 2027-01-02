@@ -15,7 +15,7 @@ class BaselineProfileGenerator {
     val rule = BaselineProfileRule()
 
     @Test
-    fun generate() {
+    fun startup() {
         rule.collect(
             packageName = "com.imashnake.animite",
             includeInStartupProfile = true,
