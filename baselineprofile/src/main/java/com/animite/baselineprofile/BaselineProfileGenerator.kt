@@ -3,7 +3,6 @@ package com.animite.baselineprofile
 import androidx.benchmark.macro.junit4.BaselineProfileRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
-import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -18,12 +17,12 @@ class BaselineProfileGenerator {
     @Test
     fun generate() {
         rule.collect(
-            packageName = InstrumentationRegistry.getArguments().getString("targetAppId")
-                ?: throw Exception("targetAppId not passed as instrumentation runner arg"),
-            includeInStartupProfile = true
-        ) {
-            pressHome()
-            startActivityAndWait()
-        }
+            packageName = "com.imashnake.animite",
+            includeInStartupProfile = true,
+            profileBlock = {
+                pressHome()
+                startActivityAndWait()
+            }
+        )
     }
 }

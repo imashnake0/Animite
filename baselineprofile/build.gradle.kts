@@ -27,13 +27,3 @@ dependencies {
     implementation(libs.androidx.test.junit)
     implementation(libs.androidx.uiautomator)
 }
-
-androidComponents {
-    onVariants { v ->
-        val artifactsLoader = v.artifacts.getBuiltArtifactsLoader()
-        v.instrumentationRunnerArguments.put(
-            "targetAppId",
-            v.testedApks.map { artifactsLoader.load(it)?.applicationId }
-        )
-    }
-}
