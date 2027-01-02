@@ -47,7 +47,6 @@ include(
     ":core:resource",
     ":core:ui",
     ":explore",
-    ":macrobenchmark",
     ":manga",
     ":media",
     ":navigation",
