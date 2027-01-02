@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
@@ -116,7 +117,15 @@ fun AnimeScreen(
         state = pullToRefreshState,
     ) {
         TranslucentStatusBarLayout(scrollState) {
-            Box(Modifier.verticalScroll(scrollState)) {
+            Box(
+                modifier = Modifier
+                    .testTag(
+                        if (lists.any { it is Resource.Success }) {
+                            "home"
+                        } else "home_loading"
+                    )
+                    .verticalScroll(scrollState)
+            ) {
                 BannerLayout(
                     banner = { bannerModifier ->
                         MountFuji(
@@ -300,6 +309,7 @@ private fun AnimeRow(
                 label = media.title,
                 onClick = { onItemClicked(media) },
                 modifier = Modifier
+                    .testTag("media_card")
                     .animateItem()
                     .sharedBounds(
                         sharedContentState = rememberSharedContentState(

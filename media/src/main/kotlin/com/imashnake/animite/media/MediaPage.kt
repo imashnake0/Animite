@@ -126,6 +126,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -310,6 +311,11 @@ fun MediaPage(
                             )
                             .clip(RoundedCornerShape(deviceScreenCornerRadiusDp))
                             .fillMaxSize()
+                            .testTag(
+                                if (media is Resource.Success) {
+                                    "media_page"
+                                } else "media_page_loading"
+                            )
                             .verticalScroll(scrollState)
                     ) {
                         Crossfade(media) { resource ->
