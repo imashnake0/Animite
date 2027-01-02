@@ -7,6 +7,7 @@ plugins {
     alias(libs.plugins.hilt)
     alias(libs.plugins.ksp)
     alias(libs.plugins.detekt)
+    alias(libs.plugins.baselineprofile)
 }
 
 android {
@@ -82,6 +83,7 @@ dependencies {
     implementation(projects.anime)
     implementation(projects.manga)
     implementation(projects.explore)
+    "baselineProfile"(projects.baselineprofile)
 
     // AndroidX
     implementation(libs.androidx.activityCompose)
@@ -89,6 +91,7 @@ dependencies {
     implementation(libs.androidx.core.splashscreen)
     implementation(libs.androidx.lifecycleRuntimeKtx)
     implementation(libs.androidx.navigationCompose)
+    implementation(libs.androidx.profileinstaller)
 
     // Compose
     implementation(libs.bundles.compose)

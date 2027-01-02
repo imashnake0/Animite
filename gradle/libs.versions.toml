@@ -14,6 +14,7 @@ detekt = { id = "io.gitlab.arturbosch.detekt", version.ref = "detekt" }
 apollo-cache = { id = "com.apollographql.cache:normalized-cache-apollo-compiler-plugin", version.ref = "apolloCache" }
 apollo-kotlin = { id = "com.apollographql.apollo", version.ref = "apollo" }
 android-test = { id = "com.android.test", version.ref = "agp" }
+baselineprofile = { id = "androidx.baselineprofile", version.ref = "baselineprofile" }
 
 
 [versions]
@@ -116,6 +117,8 @@ saketTelephoto = "0.19.0"
 reorderable = "3.1.0"
 uiautomator = "2.4.1"
 benchmarkMacroJunit4 = "1.5.0"
+baselineprofile = "1.5.0"
+profileinstaller = "1.4.1"
 
 [libraries]
 
@@ -176,6 +179,7 @@ mikepenz-composeMarkdown = { group = "com.mikepenz", name = "multiplatform-markd
 mikepenz-composeMarkdown-coil = { group = "com.mikepenz", name = "multiplatform-markdown-renderer-coil3", version.ref = "composeMarkdown" }
 androidx-uiautomator = { group = "androidx.test.uiautomator", name = "uiautomator", version.ref = "uiautomator" }
 androidx-benchmark-macro-junit4 = { group = "androidx.benchmark", name = "benchmark-macro-junit4", version.ref = "benchmarkMacroJunit4" }
+androidx-profileinstaller = { group = "androidx.profileinstaller", name = "profileinstaller", version.ref = "profileinstaller" }
 
 
 [bundles]
